@@ -1,0 +1,261 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:manual",
+  "resources": [
+    {
+      "_id": "wrk_consultafacil",
+      "parentId": null,
+      "_type": "workspace",
+      "name": "ConsultaFácil",
+      "description": "Rotas da API do ConsultaFácil",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "parentId": "wrk_consultafacil",
+      "_type": "environment",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3000/api"
+      },
+      "dataPropertyOrder": null,
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1
+    },
+    {
+      "_id": "env_local",
+      "parentId": "env_base",
+      "_type": "environment",
+      "name": "Local",
+      "data": {
+        "access_token": "",
+        "user_id": ""
+      },
+      "dataPropertyOrder": null,
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 2
+    },
+    {
+      "_id": "fld_auth",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Auth",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_login",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login",
+      "description": "Copie o accessToken da resposta para a variável access_token.",
+      "url": "{{ _.base_url }}/auth/login",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@clinica.example\",\n  \"password\": \"AdminSenha123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_me",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Meu perfil",
+      "description": "Funciona mesmo com mustChangePassword = true.",
+      "url": "{{ _.base_url }}/auth/me",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_change_password",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Alterar senha",
+      "description": "Funciona mesmo com mustChangePassword = true.",
+      "url": "{{ _.base_url }}/auth/change-password",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"currentPassword\": \"AdminSenha123\",\n  \"newPassword\": \"NovaSenha123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_logout",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Logout",
+      "description": "Revoga a sessão atual.",
+      "url": "{{ _.base_url }}/auth/logout",
+      "method": "POST",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "fld_users",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Usuários",
+      "description": "Rotas exclusivas do administrador.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_users_create",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Criar usuário",
+      "description": "A conta é criada com mustChangePassword = true.",
+      "url": "{{ _.base_url }}/users",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Recepção Teste\",\n  \"email\": \"recepcao.teste@clinica.example\",\n  \"password\": \"Recepcao123\",\n  \"role\": \"receptionist\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_users_list",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Listar usuários",
+      "url": "{{ _.base_url }}/users",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_users_reset_password",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Redefinir senha",
+      "description": "Use o id do usuário na variável user_id.",
+      "url": "{{ _.base_url }}/users/{{ _.user_id }}/reset-password",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"temporaryPassword\": \"Temporaria123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_users_set_active",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Ativar ou desativar",
+      "description": "Ao desativar, todas as sessões do usuário são revogadas.",
+      "url": "{{ _.base_url }}/users/{{ _.user_id }}/active",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isActive\": false\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "fld_system",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Sistema",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_health",
+      "parentId": "fld_system",
+      "_type": "request",
+      "name": "Health check",
+      "url": "{{ _.base_url }}/health",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -100
+    }
+  ]
+}

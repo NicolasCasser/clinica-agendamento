@@ -1,0 +1,13 @@
+export const BCRYPT_SALT_ROUNDS = 12;
+
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 72;
+
+export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+export const LOGIN_LOCK_DURATION_MS = 5 * 60 * 1000;
+
+export const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+export const SESSION_DURATION_SECONDS = SESSION_DURATION_MS / 1000;
+export const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
+
+export const JWT_ALGORITHM = 'HS256';

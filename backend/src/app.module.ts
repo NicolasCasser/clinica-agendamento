@@ -8,6 +8,10 @@ import { getEnvironment } from './config/configuration';
 import { validateEnvironment } from './config/env.validation';
 import { createTypeOrmModuleOptions } from './database/typeorm.options';
 import { HealthModule } from './health/health.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { SessionsModule } from './modules/sessions/sessions.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -23,6 +27,10 @@ import { HealthModule } from './health/health.module';
         createTypeOrmModuleOptions(getEnvironment(config)),
     }),
     HealthModule,
+    AuditModule,
+    SessionsModule,
+    UsersModule,
+    AuthModule,
   ],
   providers: [
     {
