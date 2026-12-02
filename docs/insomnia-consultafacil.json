@@ -40,7 +40,8 @@
         "availability_id": "",
         "availability_version": "1",
         "block_id": "",
-        "block_version": "1"
+        "block_version": "1",
+        "appointment_id": ""
       },
       "dataPropertyOrder": null,
       "color": null,
@@ -709,6 +710,147 @@
         "prefix": "Bearer"
       },
       "metaSortKey": -40
+    },
+    {
+      "_id": "fld_appointments",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Agendamentos",
+      "description": "Administrador e recepcionista criam e cancelam; administrador conclui qualquer agendamento e o profissional conclui apenas os próprios.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -40
+    },
+    {
+      "_id": "req_appointments_list",
+      "parentId": "fld_appointments",
+      "_type": "request",
+      "name": "Listar agendas",
+      "description": "Profissional vê somente a própria agenda. Administrador e recepcionista podem filtrar por qualquer profissional. Paginação fixa de 20 registros.",
+      "url": "{{ _.base_url }}/appointments",
+      "method": "GET",
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "description": "",
+          "disabled": false
+        },
+        {
+          "name": "date",
+          "value": "2030-01-07",
+          "description": "",
+          "disabled": true
+        },
+        {
+          "name": "status",
+          "value": "scheduled",
+          "description": "",
+          "disabled": true
+        },
+        {
+          "name": "professionalId",
+          "value": "{{ _.professional_id }}",
+          "description": "",
+          "disabled": true
+        },
+        {
+          "name": "patientId",
+          "value": "{{ _.patient_id }}",
+          "description": "",
+          "disabled": true
+        },
+        {
+          "name": "search",
+          "value": "",
+          "description": "",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_appointments_create",
+      "parentId": "fld_appointments",
+      "_type": "request",
+      "name": "Criar agendamento",
+      "description": "Somente administrador e recepcionista. O término é calculado pela duração padrão do profissional. O início precisa estar no futuro, dentro da disponibilidade, sem bloqueio e alinhado aos intervalos da duração.",
+      "url": "{{ _.base_url }}/appointments",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"patientId\": \"{{ _.patient_id }}\",\n  \"professionalId\": \"{{ _.professional_id }}\",\n  \"startAt\": \"2030-01-07T10:00:00-03:00\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_appointments_get",
+      "parentId": "fld_appointments",
+      "_type": "request",
+      "name": "Consultar agendamento",
+      "description": "Profissional só consulta agendamentos da própria agenda.",
+      "url": "{{ _.base_url }}/appointments/{{ _.appointment_id }}",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_appointments_cancel",
+      "parentId": "fld_appointments",
+      "_type": "request",
+      "name": "Cancelar agendamento",
+      "description": "Somente administrador e recepcionista. Apenas agendamentos scheduled podem ser cancelados; o histórico é preservado.",
+      "url": "{{ _.base_url }}/appointments/{{ _.appointment_id }}/cancel",
+      "method": "PATCH",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "req_appointments_complete",
+      "parentId": "fld_appointments",
+      "_type": "request",
+      "name": "Concluir agendamento",
+      "description": "Administrador conclui qualquer agendamento; profissional conclui somente os próprios. Recepcionista não conclui.",
+      "url": "{{ _.base_url }}/appointments/{{ _.appointment_id }}/complete",
+      "method": "PATCH",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -60
     },
     {
       "_id": "fld_system",

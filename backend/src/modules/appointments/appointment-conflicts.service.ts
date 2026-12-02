@@ -1,7 +1,10 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
-
-const OPERATIONAL_TIME_ZONE = 'America/Sao_Paulo';
+import { OPERATIONAL_TIME_ZONE } from '../../common/constants/time.constants';
 
 type QueryExecutor = Pick<DataSource | EntityManager, 'query'>;
 
@@ -11,6 +14,11 @@ interface CountRow {
 
 interface ExistsRow {
   exists: boolean;
+}
+
+interface SlotAvailabilityRow {
+  offsetMinutes: string | null;
+  hasBlock: boolean;
 }
 
 @Injectable()
@@ -65,6 +73,93 @@ export class AppointmentConflictsService {
     );
 
     return rows[0]?.exists ?? false;
+  }
+
+  async assertSlotAvailable(
+    professionalId: string,
+    startAt: Date,
+    endAt: Date,
+    durationMinutes: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    const rows = await manager.query<SlotAvailabilityRow[]>(
+      `SELECT
+         (
+           SELECT EXTRACT(EPOCH FROM (($2 AT TIME ZONE $4)::time - ra.start_time)) / 60
+           FROM recurring_availabilities ra
+           WHERE ra.professional_id = $1
+             AND (($2 AT TIME ZONE $4)::date = ($3 AT TIME ZONE $4)::date)
+             AND ra.weekday = (
+               CASE EXTRACT(ISODOW FROM $2 AT TIME ZONE $4)
+                 WHEN 1 THEN 'monday'
+                 WHEN 2 THEN 'tuesday'
+                 WHEN 3 THEN 'wednesday'
+                 WHEN 4 THEN 'thursday'
+                 WHEN 5 THEN 'friday'
+                 WHEN 6 THEN 'saturday'
+                 WHEN 7 THEN 'sunday'
+               END
+             )::"WeekDay"
+             AND ra.start_time <= ($2 AT TIME ZONE $4)::time
+             AND ra.end_time >= ($3 AT TIME ZONE $4)::time
+           ORDER BY ra.start_time
+           LIMIT 1
+         ) AS "offsetMinutes",
+         EXISTS (
+           SELECT 1
+           FROM availability_blocks b
+           WHERE b.professional_id = $1
+             AND b.start_at < $3
+             AND b.end_at > $2
+         ) AS "hasBlock"`,
+      [professionalId, startAt, endAt, OPERATIONAL_TIME_ZONE],
+    );
+
+    const slot = rows[0];
+    const offsetMinutes = slot?.offsetMinutes;
+
+    if (offsetMinutes === null || offsetMinutes === undefined) {
+      throw new ConflictException(
+        'O horário informado está fora da disponibilidade do profissional.',
+      );
+    }
+
+    if (Number(offsetMinutes) % durationMinutes !== 0) {
+      throw new BadRequestException(
+        `O horário de início deve seguir intervalos de ${durationMinutes} minutos a partir do início da disponibilidade do profissional.`,
+      );
+    }
+
+    if (slot.hasBlock) {
+      throw new ConflictException(
+        'O horário informado está bloqueado para o profissional.',
+      );
+    }
+  }
+
+  async assertNoScheduledOverlap(
+    professionalId: string,
+    startAt: Date,
+    endAt: Date,
+    manager: EntityManager,
+  ): Promise<void> {
+    const rows = await manager.query<ExistsRow[]>(
+      `SELECT EXISTS (
+         SELECT 1
+         FROM appointments
+         WHERE professional_id = $1
+           AND status = 'scheduled'
+           AND start_at < $3
+           AND end_at > $2
+       ) AS "exists"`,
+      [professionalId, startAt, endAt],
+    );
+
+    if (rows[0]?.exists) {
+      throw new ConflictException(
+        'Já existe um agendamento ativo para este profissional no período informado.',
+      );
+    }
   }
 
   /**

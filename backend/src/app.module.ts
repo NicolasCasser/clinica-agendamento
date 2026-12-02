@@ -8,6 +8,7 @@ import { getEnvironment } from './config/configuration';
 import { validateEnvironment } from './config/env.validation';
 import { createTypeOrmModuleOptions } from './database/typeorm.options';
 import { HealthModule } from './health/health.module';
+import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AvailabilityModule } from './modules/availability/availability.module';
@@ -37,6 +38,7 @@ import { UsersModule } from './modules/users/users.module';
     ProfessionalsModule,
     PatientsModule,
     AvailabilityModule,
+    AppointmentsModule,
   ],
   providers: [
     {
