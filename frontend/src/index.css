@@ -211,5 +211,16 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* Movimento funcional: carregamento e progresso continuam rodando.
+       São sinal de estado, não decoração — congelar o spinner deixaria o
+       usuário sem resposta visual. Regra posterior e mais específica
+       vence a regra universal acima. */
+    .motion-functional,
+    .motion-functional::before,
+    .motion-functional::after {
+      animation-duration: 900ms !important;
+      animation-iteration-count: infinite !important;
+    }
   }
 }
