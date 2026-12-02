@@ -1,8 +1,8 @@
-import { useId, type InputHTMLAttributes } from 'react'
+import { useId, type ComponentPropsWithRef } from 'react'
 import { cx } from '../../lib/cx'
 
 interface TextFieldProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'> {
+  extends Omit<ComponentPropsWithRef<'input'>, 'className'> {
   /** Rótulo sempre visível, associado ao campo por `htmlFor`. */
   label: string
   /** Texto de ajuda permanente. */

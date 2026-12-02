@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* DESIGN.md documenta a escala inteira, mas não é código: sem excluir,
+   o scanner de candidatos geraria utilities que ninguém usa (e faria
+   parecer que uma classe citada existe quando ela nem foi implementada). */
+@source not "../DESIGN.md";
+
 /* =========================================================================
    ConsultaFácil — tokens do design system (Tailwind v4, config por CSS)
 
@@ -9,10 +14,12 @@
    Regras de uso:
    - Cor de superfície: canvas (fundo de página) e surface (cards, campos).
    - Cor de texto: ink (principal) e muted (secundário).
-   - Cor de marca/ação: brand-600; hover brand-700; nunca brand-500 com
-     texto branco por cima.
-   - Semânticas (success/warning/danger): usar a faixa -600 sobre branco e
-     a faixa -50/-100 como fundo de badge com texto -600/-700.
+   - Cor de marca/ação: brand-600 em repouso, brand-700 no hover e
+     brand-800 ativo. brand-500 não é cor de ação.
+   - Fundo colorido com texto branco usa sempre a faixa -600: nas rampas
+     semânticas a faixa -500 reprova em contraste com o branco.
+   - Semânticas (success/warning/danger): -600 sobre branco e -50/-100
+     como fundo de badge com texto -700.
    ========================================================================= */
 
 @theme {
