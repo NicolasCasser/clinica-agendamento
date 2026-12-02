@@ -1,1 +1,215 @@
 @import "tailwindcss";
+
+/* =========================================================================
+   ConsultaFácil — tokens do design system (Tailwind v4, config por CSS)
+
+   Este arquivo é a fonte única dos valores visuais. A explicação de cada
+   decisão (e os números de contraste medidos) está em frontend/DESIGN.md.
+
+   Regras de uso:
+   - Cor de superfície: canvas (fundo de página) e surface (cards, campos).
+   - Cor de texto: ink (principal) e muted (secundário).
+   - Cor de marca/ação: brand-600; hover brand-700; nunca brand-500 com
+     texto branco por cima.
+   - Semânticas (success/warning/danger): usar a faixa -600 sobre branco e
+     a faixa -50/-100 como fundo de badge com texto -600/-700.
+   ========================================================================= */
+
+@theme {
+  /* ---------------------------------------------------------------------
+     Cor — marca (matiz 217, azul clínico)
+     Âncora brand-600 = #1A5AB0 (6,7:1 sobre branco, 6,3:1 sobre canvas)
+     --------------------------------------------------------------------- */
+  --color-brand-50: #f0f4f9;
+  --color-brand-100: #e0e8f5;
+  --color-brand-200: #c2d3f0;
+  --color-brand-300: #90b2ea;
+  --color-brand-400: #528ae5;
+  --color-brand-500: #1e67dc;
+  --color-brand-600: #1a5ab0;
+  --color-brand-700: #164692;
+  --color-brand-800: #133976;
+  --color-brand-900: #122f5e;
+  --color-brand-950: #0e1f3a;
+
+  /* ---------------------------------------------------------------------
+     Cor — neutros (mesmo matiz da marca, croma baixo: cinza-azulado)
+     600 = #57677D (5,77:1 sobre branco)   900 = #16202E (16,4:1)
+     --------------------------------------------------------------------- */
+  --color-neutral-25: #fafbfc;
+  --color-neutral-50: #f6f8fb;
+  --color-neutral-100: #eceff4;
+  --color-neutral-200: #e3e8ef;
+  --color-neutral-300: #c2ccdb;
+  --color-neutral-400: #98a7bd;
+  --color-neutral-500: #7587a3;
+  --color-neutral-600: #57677d;
+  --color-neutral-700: #434e60;
+  --color-neutral-800: #2f3846;
+  --color-neutral-900: #16202e;
+  --color-neutral-950: #0f131a;
+
+  /* ---------------------------------------------------------------------
+     Cor — semânticas
+     Funções de estado: success = concluído, warning = atenção/pendência,
+     danger = cancelado/erro. Âncoras 600: 5,87 / 5,02 / 6,57:1 sobre branco.
+     --------------------------------------------------------------------- */
+  --color-success-50: #eef6f3;
+  --color-success-100: #dbf0e8;
+  --color-success-200: #b9e9d6;
+  --color-success-300: #85e0bc;
+  --color-success-400: #41d89b;
+  --color-success-500: #1fa36e;
+  --color-success-600: #157347;
+  --color-success-700: #105b3d;
+  --color-success-800: #0b412c;
+  --color-success-900: #082b1d;
+  --color-success-950: #051911;
+
+  --color-warning-50: #f9f5f1;
+  --color-warning-100: #f5ebe0;
+  --color-warning-200: #f2d9c0;
+  --color-warning-300: #f1bf8e;
+  --color-warning-400: #f2a354;
+  --color-warning-500: #f27f0d;
+  --color-warning-600: #b45309;
+  --color-warning-700: #964f08;
+  --color-warning-800: #743d06;
+  --color-warning-900: #562e06;
+  --color-warning-950: #341c04;
+
+  --color-danger-50: #fbefef;
+  --color-danger-100: #fae2e1;
+  --color-danger-200: #f8c7c4;
+  --color-danger-300: #f59f99;
+  --color-danger-400: #f06f66;
+  --color-danger-500: #e73023;
+  --color-danger-600: #b42318;
+  --color-danger-700: #9a1c13;
+  --color-danger-800: #791811;
+  --color-danger-900: #5d130e;
+  --color-danger-950: #390c09;
+
+  /* ---------------------------------------------------------------------
+     Cor — semântica de superfície (aliases de uso corrente)
+     Prefira estes nomes às rampas, para o sistema não virar um campo
+     minado de escolhas equivalentes.
+     --------------------------------------------------------------------- */
+  --color-canvas: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-ink: #16202e;
+  --color-muted: #57677d;
+  --color-line: #e3e8ef;
+  --color-line-control: #7587a3;
+
+  /* ---------------------------------------------------------------------
+     Tipografia
+     Sem webfont: o produto roda offline, sem dependência de serviços
+     externos. A pilha cobre Windows (Segoe UI), macOS/iOS (SF) e Linux.
+     --------------------------------------------------------------------- */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Escala tipográfica (12 → 36) com entrelinha explícita */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  /* ---------------------------------------------------------------------
+     Elevação — exatamente dois níveis
+     Bordas separam; sombra só dá profundidade (card em repouso flutuando
+     sobre o canvas, e conteúdo temporário como menu ou modal).
+     --------------------------------------------------------------------- */
+  --shadow-card: 0 1px 2px 0 rgb(22 32 46 / 0.04), 0 1px 3px 0 rgb(22 32 46 / 0.06);
+  --shadow-raised: 0 4px 12px 0 rgb(22 32 46 / 0.08), 0 1px 3px 0 rgb(22 32 46 / 0.06);
+
+  /* ---------------------------------------------------------------------
+     Movimento — só feedback, nunca decoração
+     Uso: transition-(--duration-fast) ease-soft
+     --------------------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* RNF-007: navegação por teclado precisa de foco sempre visível.
+     Componentes que precisarem de outra aparência sobrescrevem no próprio
+     elemento com focus-visible:outline-*. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  /* Preflight zera peso e tamanho dos títulos; a hierarquia volta aqui
+     para todo o produto nascer consistente. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* Controles herdam a tipografia do documento. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-ink);
+  }
+
+  /* Datas (dd/mm/aaaa) e horários 24h ficam alinhados em coluna — RNF-003,
+     RNF-004. Use junto do valor: <time className="tabular-nums">.
+     Tailwind já publica a utility tabular-nums; não há classe própria. */
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
