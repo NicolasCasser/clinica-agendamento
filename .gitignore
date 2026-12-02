@@ -6,3 +6,4 @@ dist/
 coverage/
 references/
 backups/
+.opencode
