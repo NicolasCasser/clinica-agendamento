@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -39,6 +40,9 @@ export class ProfessionalsController {
   @Roles(UserRole.Administrator)
   @ApiOperation({ summary: 'Cadastra um profissional' })
   @ApiCreatedResponse({ type: ProfessionalResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Conta inexistente ou com papel diferente de profissional.',
+  })
   @ApiConflictResponse({ description: 'Conta já vinculada.' })
   @ApiForbiddenResponse({ description: 'Apenas administradores.' })
   @ApiUnauthorizedResponse({ description: 'Sessão inválida ou expirada.' })
@@ -84,6 +88,7 @@ export class ProfessionalsController {
   @Roles(UserRole.Administrator)
   @ApiOperation({ summary: 'Atualiza os dados de um profissional' })
   @ApiOkResponse({ type: ProfessionalResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiConflictResponse({ description: 'Versão desatualizada.' })
   @ApiForbiddenResponse({ description: 'Apenas administradores.' })
   @ApiNotFoundResponse({ description: 'Profissional não encontrado.' })
@@ -101,6 +106,7 @@ export class ProfessionalsController {
   @Roles(UserRole.Administrator)
   @ApiOperation({ summary: 'Ativa ou desativa um profissional' })
   @ApiOkResponse({ type: ProfessionalResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiConflictResponse({
     description:
       'Versão desatualizada ou existem agendamentos futuros agendados.',

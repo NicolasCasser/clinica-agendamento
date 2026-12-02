@@ -72,6 +72,7 @@ export class AppointmentsController {
       'Consulta agendas com filtros por data, status, paciente e profissional',
   })
   @ApiOkResponse({ type: PaginatedAppointmentsDto })
+  @ApiBadRequestResponse({ description: 'Filtros inválidos.' })
   @ApiForbiddenResponse({
     description: 'Profissional tentando consultar a agenda de outro.',
   })

@@ -1,75 +1,35 @@
-# React + TypeScript + Vite
+# Frontend — ConsultaFácil
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação React com TypeScript, Vite e Tailwind CSS.
 
-Currently, two official plugins are available:
+## Execução local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+O Vite inicia em `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento com HMR |
+| `npm run build` | Verificação de tipos e build de produção |
+| `npm run preview` | Pré-visualização do build |
+| `npm run lint` | Executa o ESLint |
 
+## Docker
+
+O `Dockerfile` gera os arquivos estáticos e os serve com Nginx. O `nginx.conf` encaminha `/api` para o serviço `backend` e usa fallback para `index.html`, permitindo rotas da SPA.
+
+```bash
+docker compose up -d --build frontend
 ```
+
+A aplicação fica disponível em `http://localhost:8080`.
+
+## Estado atual
+
+A estrutura de frontend está criada. As telas e a integração com a API serão implementadas nas próximas etapas; por isso, os critérios de aceitação de interface ainda não estão concluídos.

@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -42,6 +43,9 @@ export class PatientsController {
   @Roles(UserRole.Administrator, UserRole.Receptionist)
   @ApiOperation({ summary: 'Cadastra um paciente' })
   @ApiCreatedResponse({ type: PatientCreationResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Nome, telefone ou e-mail inválidos.',
+  })
   @ApiForbiddenResponse({
     description: 'Apenas administradores e recepcionistas.',
   })
@@ -102,6 +106,7 @@ export class PatientsController {
   @Roles(UserRole.Administrator, UserRole.Receptionist)
   @ApiOperation({ summary: 'Atualiza os dados de um paciente' })
   @ApiOkResponse({ type: PatientResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiConflictResponse({ description: 'Versão desatualizada.' })
   @ApiForbiddenResponse({
     description: 'Apenas administradores e recepcionistas.',
@@ -121,6 +126,7 @@ export class PatientsController {
   @Roles(UserRole.Administrator, UserRole.Receptionist)
   @ApiOperation({ summary: 'Ativa ou inativa um paciente' })
   @ApiOkResponse({ type: PatientResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiConflictResponse({
     description:
       'Versão desatualizada ou existem agendamentos futuros agendados.',

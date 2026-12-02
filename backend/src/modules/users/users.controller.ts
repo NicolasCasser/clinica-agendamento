@@ -10,11 +10,13 @@ import {
   Post,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -40,6 +42,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Cria uma conta de usuário' })
   @ApiCreatedResponse({ type: UserResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiConflictResponse({ description: 'E-mail já cadastrado.' })
   @ApiForbiddenResponse({ description: 'Apenas administradores.' })
   @ApiUnauthorizedResponse({ description: 'Sessão inválida ou expirada.' })
@@ -64,6 +67,8 @@ export class UsersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Redefine a senha com uma senha temporária' })
   @ApiNoContentResponse({ description: 'Senha redefinida.' })
+  @ApiBadRequestResponse({ description: 'Senha temporária inválida.' })
+  @ApiNotFoundResponse({ description: 'Usuário não encontrado.' })
   @ApiForbiddenResponse({ description: 'Apenas administradores.' })
   @ApiUnauthorizedResponse({ description: 'Sessão inválida ou expirada.' })
   async resetPassword(
@@ -76,6 +81,8 @@ export class UsersController {
   @Patch(':id/active')
   @ApiOperation({ summary: 'Ativa ou desativa uma conta' })
   @ApiOkResponse({ type: UserResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
+  @ApiNotFoundResponse({ description: 'Usuário não encontrado.' })
   @ApiForbiddenResponse({ description: 'Apenas administradores.' })
   @ApiUnauthorizedResponse({ description: 'Sessão inválida ou expirada.' })
   async setActive(

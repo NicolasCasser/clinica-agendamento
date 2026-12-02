@@ -7,6 +7,7 @@ import {
   Post,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiForbiddenResponse,
   ApiNoContentResponse,
@@ -35,6 +36,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Autentica um usuário ativo' })
   @ApiOkResponse({ type: LoginResponseDto })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos.' })
   @ApiUnauthorizedResponse({ description: 'Credenciais inválidas.' })
   login(@Body() input: LoginDto): Promise<LoginResponseDto> {
     return this.authService.login(input);
@@ -67,6 +69,9 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Altera a senha do usuário autenticado' })
   @ApiNoContentResponse({ description: 'Senha alterada.' })
+  @ApiBadRequestResponse({
+    description: 'Senha atual inválida ou nova senha fora dos limites.',
+  })
   @ApiForbiddenResponse({
     description: 'É necessário alterar a senha antes de continuar.',
   })

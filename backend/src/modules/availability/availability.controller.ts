@@ -12,6 +12,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -74,6 +75,9 @@ export class AvailabilityController {
   @Post('availability')
   @ApiOperation({ summary: 'Cria um período de disponibilidade recorrente' })
   @ApiCreatedResponse({ type: RecurringAvailabilityResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Dia ou horários inválidos, ou fim anterior ao início.',
+  })
   @ApiConflictResponse({
     description:
       'Período sobreposto ou alteração incompatível com agendamentos.',
@@ -100,6 +104,9 @@ export class AvailabilityController {
   @Patch('availability/:id')
   @ApiOperation({ summary: 'Atualiza um período de disponibilidade' })
   @ApiOkResponse({ type: RecurringAvailabilityResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Dia ou horários inválidos, ou fim anterior ao início.',
+  })
   @ApiConflictResponse({
     description:
       'Versão desatualizada, período sobreposto ou agendamentos afetados.',
@@ -129,6 +136,7 @@ export class AvailabilityController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove um período de disponibilidade' })
   @ApiNoContentResponse({ description: 'Disponibilidade removida.' })
+  @ApiBadRequestResponse({ description: 'Versão inválida.' })
   @ApiConflictResponse({
     description: 'Versão desatualizada ou agendamentos afetados.',
   })
@@ -154,6 +162,9 @@ export class AvailabilityController {
   @Post('blocks')
   @ApiOperation({ summary: 'Cria um bloqueio pontual' })
   @ApiCreatedResponse({ type: AvailabilityBlockResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Datas inválidas ou fim anterior ao início.',
+  })
   @ApiConflictResponse({
     description:
       'Bloqueio sobreposto ou alteração incompatível com agendamentos.',
@@ -180,6 +191,9 @@ export class AvailabilityController {
   @Patch('blocks/:id')
   @ApiOperation({ summary: 'Atualiza um bloqueio pontual' })
   @ApiOkResponse({ type: AvailabilityBlockResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Datas inválidas ou fim anterior ao início.',
+  })
   @ApiConflictResponse({
     description:
       'Versão desatualizada, bloqueio sobreposto ou agendamentos afetados.',
@@ -209,6 +223,7 @@ export class AvailabilityController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove um bloqueio pontual' })
   @ApiNoContentResponse({ description: 'Bloqueio removido.' })
+  @ApiBadRequestResponse({ description: 'Versão inválida.' })
   @ApiConflictResponse({ description: 'Versão desatualizada.' })
   @ApiForbiddenResponse({
     description: 'Recepcionista ou profissional de outro registro.',
