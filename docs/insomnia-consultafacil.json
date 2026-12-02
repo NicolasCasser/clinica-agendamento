@@ -32,7 +32,15 @@
       "name": "Local",
       "data": {
         "access_token": "",
-        "user_id": ""
+        "user_id": "",
+        "professional_id": "",
+        "professional_version": "1",
+        "patient_id": "",
+        "patient_version": "1",
+        "availability_id": "",
+        "availability_version": "1",
+        "block_id": "",
+        "block_version": "1"
       },
       "dataPropertyOrder": null,
       "color": null,
@@ -236,6 +244,473 @@
       "metaSortKey": -70
     },
     {
+      "_id": "fld_professionals",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Profissionais",
+      "description": "Cadastro administrativo. O vínculo com conta de acesso é opcional e único.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -70
+    },
+    {
+      "_id": "req_professionals_list",
+      "parentId": "fld_professionals",
+      "_type": "request",
+      "name": "Listar e pesquisar profissionais",
+      "description": "Paginação fixa de 20 registros. Filtros opcionais por nome e situação.",
+      "url": "{{ _.base_url }}/professionals",
+      "method": "GET",
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "description": "",
+          "disabled": false
+        },
+        {
+          "name": "search",
+          "value": "",
+          "description": "",
+          "disabled": false
+        },
+        {
+          "name": "isActive",
+          "value": "true",
+          "description": "",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_professionals_create",
+      "parentId": "fld_professionals",
+      "_type": "request",
+      "name": "Cadastrar profissional",
+      "description": "Somente administrador. userId é opcional: substitua null pelo id de uma conta com papel professional ainda não vinculada. Duração entre 5 e 240 minutos.",
+      "url": "{{ _.base_url }}/professionals",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Dra. Ana Souza\",\n  \"defaultAppointmentDurationMinutes\": 30,\n  \"userId\": null\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_professionals_get",
+      "parentId": "fld_professionals",
+      "_type": "request",
+      "name": "Consultar profissional",
+      "description": "Use o id retornado no cadastro na variável professional_id.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_professionals_update",
+      "parentId": "fld_professionals",
+      "_type": "request",
+      "name": "Atualizar profissional",
+      "description": "Somente administrador. Envie a version atual; versão desatualizada retorna 409.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Dra. Ana Souza\",\n  \"defaultAppointmentDurationMinutes\": 45,\n  \"version\": \"{{ _.professional_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "req_professionals_set_active",
+      "parentId": "fld_professionals",
+      "_type": "request",
+      "name": "Ativar ou desativar profissional",
+      "description": "Somente administrador. A desativação retorna 409 e informa a quantidade de agendamentos futuros scheduled.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/active",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isActive\": false,\n  \"version\": \"{{ _.professional_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -60
+    },
+    {
+      "_id": "fld_patients",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Pacientes",
+      "description": "Cadastro e pesquisa por administrador e recepcionista. Profissionais só consultam pacientes com agendamentos vinculados.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -60
+    },
+    {
+      "_id": "req_patients_list",
+      "parentId": "fld_patients",
+      "_type": "request",
+      "name": "Listar e pesquisar pacientes",
+      "description": "Somente administrador e recepcionista. Paginação fixa de 20 registros. A pesquisa considera nome e telefone.",
+      "url": "{{ _.base_url }}/patients",
+      "method": "GET",
+      "parameters": [
+        {
+          "name": "page",
+          "value": "1",
+          "description": "",
+          "disabled": false
+        },
+        {
+          "name": "search",
+          "value": "",
+          "description": "",
+          "disabled": false
+        },
+        {
+          "name": "phone",
+          "value": "",
+          "description": "",
+          "disabled": true
+        },
+        {
+          "name": "isActive",
+          "value": "true",
+          "description": "",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_patients_create",
+      "parentId": "fld_patients",
+      "_type": "request",
+      "name": "Cadastrar paciente",
+      "description": "O telefone é normalizado para somente dígitos. Se já existir outro paciente com o mesmo telefone, a resposta traz duplicatePhoneWarning = true sem bloquear o cadastro.",
+      "url": "{{ _.base_url }}/patients",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"fullName\": \"João da Silva\",\n  \"phone\": \"(53) 99999-9999\",\n  \"email\": \"joao@example.com\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_patients_get",
+      "parentId": "fld_patients",
+      "_type": "request",
+      "name": "Consultar paciente",
+      "description": "Administrador e recepcionista consultam qualquer paciente. Profissional só consulta paciente com agendamento vinculado.",
+      "url": "{{ _.base_url }}/patients/{{ _.patient_id }}",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_patients_update",
+      "parentId": "fld_patients",
+      "_type": "request",
+      "name": "Atualizar paciente",
+      "description": "Somente administrador e recepcionista. Envie a version atual. Use email null para remover o e-mail.",
+      "url": "{{ _.base_url }}/patients/{{ _.patient_id }}",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"fullName\": \"João da Silva\",\n  \"phone\": \"(53) 99999-9999\",\n  \"email\": \"joao@example.com\",\n  \"version\": \"{{ _.patient_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "req_patients_set_active",
+      "parentId": "fld_patients",
+      "_type": "request",
+      "name": "Ativar ou inativar paciente",
+      "description": "Somente administrador e recepcionista. A inativação retorna 409 enquanto houver agendamentos futuros scheduled.",
+      "url": "{{ _.base_url }}/patients/{{ _.patient_id }}/active",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isActive\": false,\n  \"version\": \"{{ _.patient_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -60
+    },
+    {
+      "_id": "fld_availability",
+      "parentId": "wrk_consultafacil",
+      "_type": "request_group",
+      "name": "Disponibilidade",
+      "description": "Administrador gerencia qualquer profissional; profissional gerencia apenas a própria; recepcionista não altera.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -50
+    },
+    {
+      "_id": "req_availability_get",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Consultar disponibilidade",
+      "description": "Retorna as disponibilidades recorrentes e os bloqueios pontuais do profissional.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/availability",
+      "method": "GET",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_availability_recurring_create",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Criar disponibilidade recorrente",
+      "description": "Períodos sobrepostos no mesmo dia são rejeitados. Períodos consecutivos são permitidos.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/availability",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"weekday\": \"monday\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"12:00\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_availability_recurring_update",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Atualizar disponibilidade recorrente",
+      "description": "Envie a version atual. Alterações que invalidem agendamentos scheduled são rejeitadas com 409 sem alterar a configuração anterior.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/availability/{{ _.availability_id }}",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"weekday\": \"monday\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"12:00\",\n  \"version\": \"{{ _.availability_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_availability_recurring_delete",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Remover disponibilidade recorrente",
+      "description": "Envia a version na query string. A remoção é rejeitada com 409 se invalidar agendamentos scheduled.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/availability/{{ _.availability_id }}",
+      "method": "DELETE",
+      "parameters": [
+        {
+          "name": "version",
+          "value": "{{ _.availability_version }}",
+          "description": "",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -70
+    },
+    {
+      "_id": "req_availability_block_create",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Criar bloqueio pontual",
+      "description": "Datas em ISO 8601 com fuso. Bloqueios sobrepostos para o mesmo profissional são rejeitados.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/blocks",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startAt\": \"2030-01-07T10:00:00-03:00\",\n  \"endAt\": \"2030-01-07T12:00:00-03:00\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -60
+    },
+    {
+      "_id": "req_availability_block_update",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Atualizar bloqueio pontual",
+      "description": "Envie a version atual. O bloqueio é rejeitado com 409 se invalidar agendamentos scheduled.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/blocks/{{ _.block_id }}",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startAt\": \"2030-01-07T10:00:00-03:00\",\n  \"endAt\": \"2030-01-07T12:00:00-03:00\",\n  \"version\": \"{{ _.block_version }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -50
+    },
+    {
+      "_id": "req_availability_block_delete",
+      "parentId": "fld_availability",
+      "_type": "request",
+      "name": "Remover bloqueio pontual",
+      "description": "Envia a version na query string.",
+      "url": "{{ _.base_url }}/professionals/{{ _.professional_id }}/blocks/{{ _.block_id }}",
+      "method": "DELETE",
+      "parameters": [
+        {
+          "name": "version",
+          "value": "{{ _.block_version }}",
+          "description": "",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": -40
+    },
+    {
       "_id": "fld_system",
       "parentId": "wrk_consultafacil",
       "_type": "request_group",
@@ -243,7 +718,7 @@
       "description": "",
       "environment": {},
       "environmentPropertyOrder": null,
-      "metaSortKey": -80
+      "metaSortKey": -10
     },
     {
       "_id": "req_health",

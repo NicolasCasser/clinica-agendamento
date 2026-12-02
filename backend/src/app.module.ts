@@ -10,6 +10,9 @@ import { createTypeOrmModuleOptions } from './database/typeorm.options';
 import { HealthModule } from './health/health.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AvailabilityModule } from './modules/availability/availability.module';
+import { PatientsModule } from './modules/patients/patients.module';
+import { ProfessionalsModule } from './modules/professionals/professionals.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -31,6 +34,9 @@ import { UsersModule } from './modules/users/users.module';
     SessionsModule,
     UsersModule,
     AuthModule,
+    ProfessionalsModule,
+    PatientsModule,
+    AvailabilityModule,
   ],
   providers: [
     {
