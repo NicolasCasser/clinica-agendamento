@@ -223,6 +223,13 @@ shadow-card`. Use `className` para o espaçamento interno (`p-6`).
 rótulo, `rounded-full`. Mapeia para os estados do sistema:
 `info` = agendado, `success` = concluído, `danger` = cancelado.
 
+### `Table`
+
+Lista tabular com cabeçalho (`TableHeader` + `TableHeaderCell`) e
+linhas (`TableCell`, `emphasis` na primeira coluna). Em tela estreita
+rola horizontalmente em vez de espremer as colunas (RNF-001). Não usa
+sombra — a borda separa.
+
 ### `Spinner`
 
 `size` `sm` | `md`. Sem `label` fica oculto para leitor de tela (o
@@ -247,6 +254,18 @@ Duração: sucesso 4 s, neutro 6 s, erro 9 s. Máximo de três na tela.
 
 `size` `sm` | `md` | `lg`. Wordmark tipográfico: "Consulta" em `ink` e
 "Fácil" em `brand-600`. Não existe símbolo — não crie um sem aprovação.
+
+### Navegação (`AppShell`)
+
+Cabeçalho fixo no topo do pós-login: marca à esquerda, itens de seção,
+identificação do usuário e `Sair` à direita.
+
+- Item atual: fundo `brand-50`, texto `brand-700` e `aria-current="page"`.
+  Item oculto: `text-muted`, hover `neutral-50`/`ink`.
+- Os itens aparecem conforme o papel (RF-004): profissionais não veem
+  "Pacientes" (RF-037). Esconder o item é conforto — a autorização é
+  sempre do servidor.
+- Em telas estreitas o cabeçalho quebra linha sem esconder nada.
 
 ---
 
@@ -306,7 +325,10 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 
 - Logo/símbolo — só o wordmark tipográfico, aprovado nesta forma.
 - Tema escuro — o sistema é claro (`color-scheme: light`).
-- Tabelas, filtros, paginação, modal de confirmação, estados vazios de
-  lista: entram quando as telas que os usam forem montadas.
+- Modal de confirmação, filtros de lista e estados vazios de além do
+  diretório de pacientes: entram quando as telas que os usam forem
+  montadas.
+- Cadastro, edição e inativação de pacientes — só a consulta/pesquisa
+  está implementada (RF-027, RF-029).
 - Tela de troca de senha — a conta com `mustChangePassword` fica bloqueada
   por enquanto (RF-013).
