@@ -79,6 +79,7 @@ Principais variáveis do backend:
 | `DB_LOGGING` | Loga SQL quando `true` | `false` |
 | `JWT_SECRET` | Segredo HS256 com no mínimo 32 caracteres | — |
 | `JWT_ISSUER` / `JWT_AUDIENCE` | Claims `iss` e `aud` | `consultafacil-api` / `consultafacil-web` |
+| `SEED_ADMIN_*` | Configuração do seed do primeiro administrador | ver `backend/.env.example` |
 
 ## Execução com Docker Compose
 
@@ -94,6 +95,9 @@ As migrations **não** são executadas automaticamente no start da aplicação. 
 docker compose up -d --wait postgres
 docker compose build backend
 docker compose run --rm --no-deps backend npm run migration:run:prod
+docker compose run --rm --no-deps \
+  -e SEED_ADMIN_PASSWORD='uma-senha-segura' \
+  backend npm run seed:admin:prod
 docker compose up -d --build
 ```
 
@@ -137,6 +141,7 @@ docker compose up -d --wait postgres
 cd backend
 npm ci
 npm run migration:run
+SEED_ADMIN_PASSWORD='uma-senha-segura' npm run seed:admin
 npm run start:dev
 ```
 
@@ -171,6 +176,23 @@ npm run migration:generate -- src/database/migrations/NomeDaMigration
 ```
 
 Revise sempre o SQL gerado. Restrições de exclusão, `CHECK`, `btree_gist` e índices parciais devem ser conferidos manualmente.
+
+## Seed do primeiro administrador
+
+Não há cadastro público. Depois das migrations, crie o primeiro administrador:
+
+```bash
+cd backend
+SEED_ADMIN_PASSWORD='uma-senha-segura' npm run seed:admin
+```
+
+O seed é idempotente: se o e-mail já existir, nada é alterado. Para redefinir a senha:
+
+```bash
+SEED_ADMIN_PASSWORD='uma-senha-segura' npm run seed:admin -- --reset-password
+```
+
+Variáveis opcionais: `SEED_ADMIN_NAME` (padrão `Administrador`), `SEED_ADMIN_EMAIL` (padrão `admin@clinica.example`) e `SEED_ADMIN_MUST_CHANGE_PASSWORD` (padrão `true`). A senha deve ter entre 8 e 72 caracteres. Detalhes no [`backend/README.md`](backend/README.md).
 
 ## Testes
 
