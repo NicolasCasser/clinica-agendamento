@@ -5,7 +5,7 @@
  * pesquisa). A lista vem paginada com 20 registros por página (RNF-014)
  * e ordenada por nome no servidor.
  */
-import { ApiError, request } from './api'
+import { ApiError, request, type PageMeta } from './api'
 
 /** Um registro de `PatientResponse`. */
 export interface Patient {
@@ -18,14 +18,6 @@ export interface Patient {
   version: number
   createdAt: string
   updatedAt: string
-}
-
-/** `meta` do envelope paginado. */
-export interface PageMeta {
-  total: number
-  page: number
-  pageSize: number
-  totalPages: number
 }
 
 export interface PaginatedPatients {

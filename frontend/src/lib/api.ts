@@ -90,6 +90,14 @@ export function toUserMessage(value: unknown): string {
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
+/** `meta` do envelope paginado de listas (`docs/api.md`, RNF-014). */
+export interface PageMeta {
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
 export interface RequestOptions {
   method?: HttpMethod
   body?: unknown

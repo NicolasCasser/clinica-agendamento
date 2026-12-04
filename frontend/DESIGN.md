@@ -278,6 +278,10 @@ identificação do usuário e `Sair` à direita.
 - Os itens aparecem conforme o papel (RF-004): profissionais não veem
   "Pacientes" (RF-037) e só o administrador vê "Usuários" (RF-003).
   Esconder o item é conforto — a autorização é sempre do servidor.
+- "Profissionais" é oferecido a todo papel, porque a lista é aberta a
+  qualquer sessão autenticada; já **os botões de manutenção dentro da
+  tela** aparecem só para administrador (RF-017/RF-018). A mesma regra
+  vale em duas escalas: o item de navegação e as ações da linha.
 - "Senha" é oferecido a todo papel (RF-015) e fica na navegação, não no
   cabeçalho: em 360 px o grupo da direita já tem nome, papel e saída.
 - Em telas estreitas o cabeçalho quebra linha sem esconder nada.
@@ -294,9 +298,14 @@ e não há modal.
   registro — quem navega por lista de botões ouve a qual pessoa a ação
   se refere. A cor `danger` só aparece no botão que confirma.
 - Não destrutivo (reativar) é um clique; destrutivo (desativar, que
-  encerra sessões) abre o painel.
+  encerra sessões ou depende da agenda) abre o painel.
 - Falha da ação vira banner `role="alert"` acima da lista e o painel
   continua aberto: a nova tentativa é o mesmo botão.
+- `409` na ativação tem duas causas possíveis: versão velha e
+  agendamentos futuros (RF-024). Em ambas o servidor traz a frase, com
+  a contagem quando houver, e a **lista recarrega em seguida** — é ela
+  que carrega a `version` da próxima tentativa, e reenviar a velha
+  falharia igual. O painel não fecha: o contexto continua visível.
 
 ### Confirmação destrutiva e conflito de versão
 
@@ -387,6 +396,13 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
   servidor (RNF-014) — não como filtro só de interface.
 - Vínculo conta ↔ registro profissional: acontece **apenas** no
   `POST /professionals`, e o `PATCH` do profissional não aceita `userId`.
-  Um profissional cadastrado sem conta nunca ganha conta depois — a
-  tela de profissionais precisa oferecer a escolha no cadastro, e as
-  contas com papel `professional` precisam existir antes.
+  Trocar a conta de um profissional depois do cadastro não existe —
+  quem precisar inativa o registro e cadastra outro com a conta certa.
+  Por isso o formulário de cadastro é o único lugar com o campo, ele
+  exige escolha explícita (inclusive "Sem conta de acesso") e só
+  libera o envio quando as opções chegaram do servidor — as contas com
+  papel `professional` precisam existir antes, e a própria tela aponta
+  para "Usuários" quando não há nenhuma.
+- Filtro de situação nas listas: a API de profissionais aceita
+  `isActive`, a interface não oferece — entra quando uma tela precisar.
+  Não é filtro só de interface, é repasse do parâmetro ao servidor.

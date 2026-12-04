@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card'
 import type { ToastTone } from '../../components/ui/Toast'
 import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
 import { PatientsPage } from '../patients/PatientsPage'
+import { ProfessionalsPage } from '../professionals/ProfessionalsPage'
 import { AppShell, type ShellView } from '../shell/AppShell'
 import { UsersPage } from '../users/UsersPage'
 import { PasswordPage } from './PasswordPage'
@@ -37,6 +38,14 @@ export function AuthenticatedPage({
     content = (
       <UsersPage
         currentUserId={user.id}
+        onSignOut={onSignOut}
+        notify={notify}
+      />
+    )
+  } else if (view === 'professionals') {
+    content = (
+      <ProfessionalsPage
+        role={user.role}
         onSignOut={onSignOut}
         notify={notify}
       />
