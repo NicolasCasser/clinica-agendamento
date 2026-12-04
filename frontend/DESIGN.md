@@ -341,6 +341,36 @@ início.
   agendamento concluído sai da lista filtrada por "Agendados"). Falha
   mantém o painel aberto e a frase no banner `role="alert"`.
 
+### Criação de agendamento
+
+Sub-vista da agenda (`AppointmentForm`), aberta pelo botão **Novo
+agendamento** no cabeçalho — só para administração e recepção
+(RF-050); o servidor recusa os demais papéis com `403` mesmo assim.
+
+- **O horário é escolha, não texto.** O select oferece os slots
+  calculados (RF-053): disponibilidade recorrente do dia da semana,
+  menos bloqueios e agendamentos `scheduled` do dia, com passo igual à
+  duração padrão do profissional e sem início no passado (RF-055).
+  Tudo é recalculado e validado pelo servidor na criação (RF-060) — a
+  frase de `409`/`400` dele, já em pt-BR, é a exceção, não o caminho.
+- **Trocou profissional ou data, some a escolha de horário**: listado
+  numa lista que mudou, o horário deixa de ser escolha do usuário.
+  Enquanto a lista carrega ou falha, o select fica desabilitado com
+  `hint` dizendo o motivo — nunca uma opção que não existe.
+- **Dados auxiliares chegam juntos**: pacientes ativos e profissionais
+  ativos (filtro `isActive` no servidor, RF-056/RF-057) são carregados
+  numa só requisição conjunta; a falha de qualquer um bloqueia o envio
+  com um banner `role="alert"` e `Tentar novamente`. A pesquisa de
+  paciente é local, sobre a lista já carregada, e a escolha permanece
+  visível mesmo com o filtro escondendo o nome.
+- **Cabeçalho título + botão em `items-center`** (§6). Validação local
+  em pt-BR com foco no primeiro campo com erro; a falha do envio
+  preserva todos os valores e a frase do servidor vai ao banner.
+- **Sucesso reabre a agenda no dia do novo agendamento e sem
+  filtros** (`Agendamento criado.`): com filtro de situação ou de
+  profissional o registro poderia nascer escondido, e a mensagem não
+  teria o que apontar.
+
 ### Confirmação destrutiva e conflito de versão
 
 Dois padrões que se repetem em toda tela com mutação:
@@ -449,12 +479,14 @@ outro dia.
   Não é filtro só de interface, é repasse do parâmetro ao servidor.
   (Na agenda o filtro de situação **existe** e é repasse: `status` em
   `GET /appointments`.)
-- Criação e remarcação de agendamentos: a agenda do dia consulta,
-  conclui e cancela; o `POST /appointments` (RF-050) e as regras de
-  disponibilidade (RF-039 a RF-058) entram numa etapa própria, com
-  seleção de paciente, profissional e horário. Remarcar é cancelar e
-  criar de novo (RF-079) — não existe edição de agendamento.
-- Disponibilidade e bloqueios por interface (RF-039 a RF-049): ainda
-  não há tela; os dados existem na API e a agenda apenas os respeita.
+- Remarcação de agendamentos: **criar já existe** (a criação cobre
+  RF-050 a RF-064), mas remarcar continua sendo cancelar e criar de
+  novo (RF-079) — não há edição de agendamento na API, e a tela não
+  deve oferecer um botão "Editar" que não tem onde parar.
+- Disponibilidade e bloqueios por interface (RF-039 a RF-049): a
+  criação de agendamentos os **lê** (`GET .../availability`, com o
+  cálculo de slots em `src/lib/availability.ts`) e os respeita;
+  cadastrá-los e editá-los continua sem tela — entra quando uma tela
+  precisar gerenciar.
 - Visão de semana ou mês: o requisito é a consulta por dia (RF-065 a
   RF-071); uma grade semanal entra se a clínica pedir.

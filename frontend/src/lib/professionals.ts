@@ -32,6 +32,8 @@ export interface ProfessionalListParams {
   page?: number
   /** Pesquisa por nome no servidor (`ILIKE`), até 150 caracteres. */
   search?: string
+  /** Filtra por estado no servidor (`isActive=true|false`). */
+  isActive?: boolean
 }
 
 /**
@@ -51,6 +53,10 @@ export async function listProfessionals(
     query.set('search', search.slice(0, 150))
   }
 
+  if (params.isActive !== undefined) {
+    query.set('isActive', String(params.isActive))
+  }
+
   return request<PaginatedProfessionals>(`/professionals?${query.toString()}`, {
     signal,
   })
@@ -64,12 +70,13 @@ export async function listProfessionals(
  * `page` sempre avança enquanto `totalPages` vem do servidor.
  */
 export async function listAllProfessionals(
+  params: ProfessionalListParams = {},
   signal?: AbortSignal,
 ): Promise<Professional[]> {
   const all: Professional[] = []
 
   for (let page = 1; ; page += 1) {
-    const result = await listProfessionals({ page }, signal)
+    const result = await listProfessionals({ ...params, page }, signal)
     all.push(...result.data)
 
     if (page >= result.meta.totalPages) {

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -29,7 +30,8 @@ import {
   listAllProfessionals,
   type Professional,
 } from '../../lib/professionals'
-import { addDays, formatDayTitle, todayIsoDate } from '../../lib/time'
+import { addDays, formatDayTitle, localIsoDate, todayIsoDate } from '../../lib/time'
+import { AppointmentForm } from './AppointmentForm'
 import { AppointmentRow, type AppointmentAction } from './AppointmentRow'
 
 type ListStatus = 'loading' | 'ready' | 'error'
@@ -75,6 +77,10 @@ interface AgendaPageProps {
  * - Um único effect abortável concentra as requisições: trocar de dia,
  *   página ou filtro cancela a anterior, e resposta atrasada nunca
  *   sobrescreve uma mais nova.
+ * - Criação (RF-050) é uma sub-vista: o botão abre `AppointmentForm`
+ *   no lugar da lista, e o sucesso reabre a agenda **no dia do novo
+ *   agendamento** — senão a mensagem de sucesso apontaria para um dia
+ *   em que o registro não aparece.
  *
  * Cancelar e concluir confirmam na própria linha e, no sucesso, a
  * lista recarrega com os mesmos filtros — é o servidor que diz o que
@@ -83,6 +89,17 @@ interface AgendaPageProps {
 export function AgendaPage({ role, onSignOut, notify }: AgendaPageProps) {
   /** Esconder é conforto: quem autoriza continua sendo o servidor. */
   const canFilterByProfessional = role !== 'professional'
+  /** Criar é de administração e recepção (RF-050); o servidor recusa
+   *  os demais papéis com `403` mesmo assim. */
+  const canCreateAppointment =
+    role === 'administrator' || role === 'receptionist'
+
+  /** `create` substitui a lista — mesma seção de navegação. */
+  const [mode, setMode] = useState<'list' | 'create'>('list')
+
+  /** Foco de volta no título ao retornar do formulário (teclado/leitor). */
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const returnToListRef = useRef(false)
 
   const [date, setDate] = useState(() => todayIsoDate())
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
@@ -173,7 +190,7 @@ export function AgendaPage({ role, onSignOut, notify }: AgendaPageProps) {
 
     const controller = new AbortController()
 
-    listAllProfessionals(controller.signal)
+    listAllProfessionals({}, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) {
           return
@@ -191,6 +208,15 @@ export function AgendaPage({ role, onSignOut, notify }: AgendaPageProps) {
 
     return () => controller.abort()
   }, [canFilterByProfessional])
+
+  // Retorno do formulário: o foco volta ao título para o teclado e o
+  // leitor de tela não começar do topo da página.
+  useEffect(() => {
+    if (returnToListRef.current && mode === 'list') {
+      returnToListRef.current = false
+      headingRef.current?.focus()
+    }
+  }, [mode])
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -286,6 +312,32 @@ export function AgendaPage({ role, onSignOut, notify }: AgendaPageProps) {
     }
   }
 
+  /**
+   * Sucesso da criação (só após o `201` — RF-098).
+   *
+   * A agenda reabre no dia do novo agendamento e **sem filtros**: com
+   * filtro de situação ou de profissional o registro novo poderia
+   * nascer escondido, e a mensagem de sucesso não teria nada a apontar.
+   */
+  function handleCreated(appointment: Appointment) {
+    notify('success', 'Agendamento criado.')
+
+    setStatusFilter('all')
+    setProfessionalFilter('')
+    setSearchInput('')
+    setSearch('')
+    setPage(1)
+    setDate(localIsoDate(appointment.startAt))
+    setReload((value) => value + 1)
+    setMode('list')
+    returnToListRef.current = true
+  }
+
+  function handleCancelCreate() {
+    setMode('list')
+    returnToListRef.current = true
+  }
+
   const result = settled?.data ?? null
   const error = current?.error ?? null
   const appointments = result?.data ?? []
@@ -313,11 +365,29 @@ export function AgendaPage({ role, onSignOut, notify }: AgendaPageProps) {
         ? 'Nenhum agendamento para hoje.'
         : 'Nenhum agendamento para este dia.'
 
+  // Sub-vista: o formulário substitui a lista dentro da mesma seção.
+  if (mode === 'create') {
+    return (
+      <AppointmentForm onCreated={handleCreated} onCancel={handleCancelCreate} />
+    )
+  }
+
   return (
     <div>
-      <div>
-        <h1 className="text-2xl text-ink">Agenda do dia</h1>
-        <p className="mt-1 text-sm text-muted">{formatDayTitle(date)}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl text-ink"
+          >
+            Agenda do dia
+          </h1>
+          <p className="mt-1 text-sm text-muted">{formatDayTitle(date)}</p>
+        </div>
+        {canCreateAppointment ? (
+          <Button onClick={() => setMode('create')}>Novo agendamento</Button>
+        ) : null}
       </div>
 
       {/* Barra do dia e filtros. Sem `hint` em nenhum campo: todos os

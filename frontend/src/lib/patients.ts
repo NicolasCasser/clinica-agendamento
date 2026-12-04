@@ -29,6 +29,8 @@ export interface PatientListParams {
   page?: number
   /** Nome ou telefone (o servidor separa os dígitos para a busca telefônica). */
   search?: string
+  /** Filtra por estado no servidor (`isActive=true|false`). */
+  isActive?: boolean
 }
 
 /**
@@ -50,7 +52,36 @@ export async function listPatients(
     query.set('search', search.slice(0, 150))
   }
 
+  if (params.isActive !== undefined) {
+    query.set('isActive', String(params.isActive))
+  }
+
   return request<PaginatedPatients>(`/patients?${query.toString()}`, { signal })
+}
+
+/**
+ * Todos os pacientes **ativos**, varrendo as páginas (RNF-014: 20 por
+ * página).
+ *
+ * O formulário de agendamento precisa das opções inteiras de uma vez —
+ * só paciente ativo pode ser agendado (RF-057), e o filtro viaja ao
+ * servidor em vez de ser escondido depois na interface.
+ */
+export async function listAllActivePatients(
+  signal?: AbortSignal,
+): Promise<Patient[]> {
+  const all: Patient[] = []
+
+  for (let page = 1; ; page += 1) {
+    const result = await listPatients({ page, isActive: true }, signal)
+    all.push(...result.data)
+
+    if (page >= result.meta.totalPages) {
+      break
+    }
+  }
+
+  return all
 }
 
 /**

@@ -38,6 +38,59 @@ export function todayIsoDate(): string {
   return dayFormatter.format(new Date())
 }
 
+/** Dia local (`AAAA-MM-DD`) de uma data-hora ISO, no fuso da clínica. */
+export function localIsoDate(iso: string): string {
+  return dayFormatter.format(new Date(iso))
+}
+
+// Parede do fuso, com hora: é ela que revela o deslocamento vigente.
+const zoneFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: OPERATIONAL_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
+/**
+ * Instante de um horário **local** da clínica: `2026-12-07` às 480
+ * minutos (08:00) vira `2026-12-07T11:00:00.000Z`.
+ *
+ * É o caminho inverso de `formatTimeOfDay`, e a conta não assume o
+ * deslocamento fixo do fuso: lê a parede que o fuso renderiza para
+ * aquele instante e corrige a diferença — certo mesmo se o horário de
+ * verão voltar. Usado pelo cálculo de horários de agendamento.
+ */
+export function instantFromLocalMinutes(
+  isoDate: string,
+  minutes: number,
+): Date {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const wall = Date.UTC(year, month - 1, day, 0, minutes)
+
+  return new Date(wall - zoneOffsetMinutes(new Date(wall)) * 60_000)
+}
+
+/** Deslocamento do fuso naquele instante, em minutos (`local − UTC`). */
+function zoneOffsetMinutes(instant: Date): number {
+  const parts = zoneFormatter.formatToParts(instant)
+  const field = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((part) => part.type === type)?.value)
+  const wall = Date.UTC(
+    field('year'),
+    field('month') - 1,
+    field('day'),
+    field('hour'),
+    field('minute'),
+    field('second'),
+  )
+
+  return Math.round((wall - instant.getTime()) / 60_000)
+}
+
 /**
  * Soma dias a um `AAAA-MM-DD`.
  *
