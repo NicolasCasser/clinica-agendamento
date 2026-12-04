@@ -5,7 +5,7 @@ import { cx } from '../../lib/cx'
 import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
 
 /** Telas disponíveis nesta etapa do pós-login. */
-export type ShellView = 'home' | 'patients'
+export type ShellView = 'home' | 'patients' | 'password'
 
 interface ShellNavItem {
   view: ShellView
@@ -15,9 +15,17 @@ interface ShellNavItem {
   roles: Array<SessionUser['role']>
 }
 
+const ALL_ROLES: Array<SessionUser['role']> = [
+  'administrator',
+  'receptionist',
+  'professional',
+]
+
 const NAV_ITEMS: ShellNavItem[] = [
-  { view: 'home', label: 'Início', roles: ['administrator', 'receptionist', 'professional'] },
+  { view: 'home', label: 'Início', roles: ALL_ROLES },
   { view: 'patients', label: 'Pacientes', roles: ['administrator', 'receptionist'] },
+  // RF-015: todo usuário autenticado altera a própria senha.
+  { view: 'password', label: 'Senha', roles: ALL_ROLES },
 ]
 
 interface AppShellProps {

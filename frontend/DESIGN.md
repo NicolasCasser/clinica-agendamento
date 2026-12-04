@@ -265,7 +265,25 @@ identificação do usuário e `Sair` à direita.
 - Os itens aparecem conforme o papel (RF-004): profissionais não veem
   "Pacientes" (RF-037). Esconder o item é conforto — a autorização é
   sempre do servidor.
+- "Senha" é oferecido a todo papel (RF-015) e fica na navegação, não no
+  cabeçalho: em 360 px o grupo da direita já tem nome, papel e saída.
 - Em telas estreitas o cabeçalho quebra linha sem esconder nada.
+
+### Confirmação destrutiva e conflito de versão
+
+Dois padrões que se repetem em toda tela com mutação:
+
+- **Confirmação inline.** Ação destrutiva (inativar, cancelar) não
+  acontece no primeiro toque: o botão abre um painel com a consequência
+  escrita e dois caminhos (`Confirmar…` em `danger` e um escape em
+  `ghost`). O gatilho fica montado com `aria-expanded` e
+  `aria-controls` — o foco não se perde e o teclado segue direto para os
+  botões. Não é modal: o contexto da tela continua visível.
+- **Conflito `409`.** A frase vem do servidor, já em pt-BR, e diz o que
+  falta fazer. A interface acrescenta o meio: `Recarregar dados do
+  servidor` (traz a `version` nova e, no formulário, substitui o que foi
+  digitado). Sem esse passo toda nova tentativa falharia com a mesma
+  versão velha. Enquanto houver conflito, não há mensagem de sucesso.
 
 ---
 
@@ -327,8 +345,8 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 - Tema escuro — o sistema é claro (`color-scheme: light`).
 - Modal de confirmação, filtros de lista e estados vazios de além do
   diretório de pacientes: entram quando as telas que os usam forem
-  montadas.
-- Cadastro, edição e inativação de pacientes — só a consulta/pesquisa
-  está implementada (RF-027, RF-029).
-- Tela de troca de senha — a conta com `mustChangePassword` fica bloqueada
-  por enquanto (RF-013).
+  montadas. A confirmação de inativação de paciente é inline, não modal
+  (ver `PatientEdit`).
+- Recuperação de senha por e-mail — fora do MVP por decisão de escopo
+  (RF-016). A única via é a redefinição por um administrador, que é
+  por isso que a troca de senha confirma a nova antes de enviar.

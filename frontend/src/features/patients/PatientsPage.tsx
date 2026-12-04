@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -10,12 +10,17 @@ import {
   TableHeaderCell,
 } from '../../components/ui/Table'
 import { TextField } from '../../components/ui/TextField'
+import type { ToastTone } from '../../components/ui/Toast'
 import { toUserMessage } from '../../lib/api'
 import {
   formatPhone,
   listPatients,
   type PaginatedPatients,
+  type Patient,
+  type PatientCreationResult,
 } from '../../lib/patients'
+import { PatientEdit } from './PatientEdit'
+import { PatientForm } from './PatientForm'
 
 type ListStatus = 'loading' | 'ready' | 'error'
 
@@ -23,6 +28,8 @@ interface PatientsPageProps {
   /** Saída oferecida junto com a nova tentativa: o servidor pode ter
    *  recusado a sessão (401/403) e a única saída é entrar de novo. */
   onSignOut: () => void
+  /** Mensagens temporárias de resultado (RF-095) — a pilha fica na raiz. */
+  notify: (tone: ToastTone, message: string) => void
 }
 
 /**
@@ -38,12 +45,20 @@ interface PatientsPageProps {
  *   página ou termo cancela a anterior, e resposta atrasada nunca
  *   sobrescreve uma mais nova.
  */
-export function PatientsPage({ onSignOut }: PatientsPageProps) {
+export function PatientsPage({ onSignOut, notify }: PatientsPageProps) {
+  /** `create` e `edit` substituem a lista — mesma seção de navegação. */
+  const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list')
+  /** Registro aberto para edição; só existe com `mode === 'edit'`. */
+  const [editing, setEditing] = useState<Patient | null>(null)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   /** Bump para repetir a mesma consulta (pesquisa idêntica, nova tentativa). */
   const [reload, setReload] = useState(0)
+
+  /** Foco de volta no título ao retornar do formulário (teclado/leitor). */
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const returnToListRef = useRef(false)
 
   /** Resposta da última consulta concluída. `null` = nenhuma ainda. */
   const [settled, setSettled] = useState<{
@@ -92,6 +107,15 @@ export function PatientsPage({ onSignOut }: PatientsPageProps) {
     // na lista porque o effect os lê diretamente no corpo.
   }, [requestKey, page, search])
 
+  // Retorno do formulário: o foco volta ao título para o teclado e o
+  // leitor de tela não começar do topo da página.
+  useEffect(() => {
+    if (returnToListRef.current && mode === 'list') {
+      returnToListRef.current = false
+      headingRef.current?.focus()
+    }
+  }, [mode])
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -115,6 +139,59 @@ export function PatientsPage({ onSignOut }: PatientsPageProps) {
   }
 
   /**
+   * Sucesso do cadastro (só após o `201` — RF-098).
+   *
+   * A lista reabre filtrada pelo telefone do novo registro: sem
+   * duplicidade o usuário vê o que acabou de criar; com duplicidade
+   * (RF-030) o possível cadastro existente aparece ao lado, e o filtro
+   * é a "verificação" pedida sem bloquear nada (RF-031).
+   */
+  function handleCreated(result: PatientCreationResult) {
+    const phone = formatPhone(result.patient.phone)
+
+    notify('success', 'Paciente cadastrado.')
+
+    if (result.duplicatePhoneWarning) {
+      notify(
+        'neutral',
+        'Telefone já cadastrado em outro paciente. A lista foi aberta com esse telefone para conferência.',
+      )
+    }
+
+    setSearchInput(phone)
+    setSearch(phone)
+    setPage(1)
+    setReload((value) => value + 1)
+    setMode('list')
+    returnToListRef.current = true
+  }
+
+  function handleCancelCreate() {
+    setMode('list')
+    returnToListRef.current = true
+  }
+
+  function handleEdit(patient: Patient) {
+    setEditing(patient)
+    setMode('edit')
+  }
+
+  /**
+   * Alteração confirmada pelo servidor (edição ou ativação): a lista
+   * fica velha, então a próxima exibição recarrega. O foco volta ao
+   * título pelo mesmo caminho do retorno do cadastro.
+   */
+  function handleChanged() {
+    setReload((value) => value + 1)
+  }
+
+  function handleCancelEdit() {
+    setEditing(null)
+    setMode('list')
+    returnToListRef.current = true
+  }
+
+  /**
    * `settled` guarda a última resposta concluída (mesmo que de uma
    * consulta anterior): durante a atualização ela continua na tela, sem
    * piscar para uma área vazia. Só a mensagem de erro é filtrada pela
@@ -128,12 +205,39 @@ export function PatientsPage({ onSignOut }: PatientsPageProps) {
   const showTable = status !== 'error' && patients.length > 0
   const showEmpty = status === 'ready' && patients.length === 0
 
+  // Sub-vistas: o formulário substitui a lista dentro da mesma seção.
+  if (mode === 'create') {
+    return <PatientForm onCreated={handleCreated} onCancel={handleCancelCreate} />
+  }
+
+  if (mode === 'edit' && editing) {
+    return (
+      <PatientEdit
+        patient={editing}
+        notify={notify}
+        onChanged={handleChanged}
+        onCancel={handleCancelEdit}
+      />
+    )
+  }
+
   return (
     <div>
-      <h1 className="text-2xl text-ink">Pacientes</h1>
-      <p className="mt-1 text-sm text-muted">
-        Pesquise por nome ou telefone antes de cadastrar um paciente novo.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl text-ink"
+          >
+            Pacientes
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Pesquise por nome ou telefone antes de cadastrar um paciente novo.
+          </p>
+        </div>
+        <Button onClick={() => setMode('create')}>Novo paciente</Button>
+      </div>
 
       <form
         onSubmit={handleSearch}
@@ -235,6 +339,7 @@ export function PatientsPage({ onSignOut }: PatientsPageProps) {
                   E-mail
                 </TableHeaderCell>
                 <TableHeaderCell>Situação</TableHeaderCell>
+                <TableHeaderCell>Ações</TableHeaderCell>
               </TableHeader>
               <tbody>
                 {patients.map((patient) => (
@@ -255,6 +360,18 @@ export function PatientsPage({ onSignOut }: PatientsPageProps) {
                       <Badge tone={patient.isActive ? 'success' : 'neutral'}>
                         {patient.isActive ? 'Ativo' : 'Inativo'}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {/* Nome no rótulo: quem navega por lista de botões
+                          ouve qual paciente a ação se refere. */}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={`Editar ${patient.fullName}`}
+                        onClick={() => handleEdit(patient)}
+                      >
+                        Editar
+                      </Button>
                     </TableCell>
                   </tr>
                 ))}

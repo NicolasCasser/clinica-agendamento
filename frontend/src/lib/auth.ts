@@ -83,3 +83,25 @@ export async function logout(): Promise<void> {
 export async function getCurrentUser(): Promise<SessionUser> {
   return request<SessionUser>('/auth/me')
 }
+
+/**
+ * Altera a senha do usuário autenticado (`POST /auth/change-password`).
+ *
+ * Resposta `204` sem corpo: o próprio status é a confirmação (RF-098),
+ * não há dado a conferir. Segundo o contrato o servidor atualiza a senha
+ * e `mustChangePassword`, então quem chama pode liberar a área interna
+ * (RF-013) sem nova consulta.
+ *
+ * Disponível a todo papel autenticado (RF-015) — inclusive com a troca
+ * obrigatória pendente, que é justamente o caso em que a rota é a única
+ * permitida.
+ */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  await request<void>('/auth/change-password', {
+    method: 'POST',
+    body: { currentPassword, newPassword },
+  })
+}

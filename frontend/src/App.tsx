@@ -29,13 +29,37 @@ export default function App() {
     }
   }, [notify])
 
+  /**
+   * `204` de `POST /auth/change-password`: o contrato garante que a senha
+   * e `mustChangePassword` foram atualizados, então a trava sai sem nova
+   * consulta (RF-013, RF-098).
+   */
+  const handlePasswordChanged = useCallback(() => {
+    setUser((current) =>
+      current ? { ...current, mustChangePassword: false } : current,
+    )
+  }, [])
+
   let view: ReactNode
   if (!user) {
     view = <LoginPage onAuthenticated={setUser} />
   } else if (user.mustChangePassword) {
-    view = <BlockedPage user={user} onSignOut={handleSignOut} />
+    view = (
+      <BlockedPage
+        user={user}
+        onSignOut={handleSignOut}
+        notify={notify}
+        onPasswordChanged={handlePasswordChanged}
+      />
+    )
   } else {
-    view = <AuthenticatedPage user={user} onSignOut={handleSignOut} />
+    view = (
+      <AuthenticatedPage
+        user={user}
+        onSignOut={handleSignOut}
+        notify={notify}
+      />
+    )
   }
 
   return (
