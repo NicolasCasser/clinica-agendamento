@@ -307,6 +307,40 @@ e não há modal.
   que carrega a `version` da próxima tentativa, e reenviar a velha
   falharia igual. O painel não fecha: o contexto continua visível.
 
+### Agenda do dia
+
+Tela inicial do pós-login (`Agenda`, todo papel): um dia por vez, no
+**fuso da clínica**, com a lista vinda do servidor já ordenada pelo
+início.
+
+- **Alinhamento na barra de ferramentas.** Todos os campos da linha
+  ficam **sem `hint`** — rótulo + controle de 44 px — para que
+  `items-end` alinhe a linha de base dos controles e dos botões. Um
+  `hint` só em um campo aumenta o bloco e desalinha a linha inteira:
+  quando houver `hint`, use `items-center` (é o caso da barra de
+  busca de pacientes e profissionais). No cabeçalho de título +
+  botão, sempre `items-center`.
+- **Filtros são repasse ao servidor** (RF-069, RF-070): dia, situação,
+  profissional e pesquisa viajam em `GET /appointments`; nada é
+  filtrado só na interface.
+- **O profissional não recebe o filtro de profissional** (RF-067): o
+  servidor já devolve só a agenda própria, e oferecer a escolha seria
+  prometer uma visão que não existe. O campo fica desabilitado até as
+  opções chegarem — mesma regra do select de conta do cadastro de
+  profissionais.
+- **Situação em `Badge`:** `scheduled` → `info` "Agendado",
+  `completed` → `success` "Concluído", `cancelled` → `danger`
+  "Cancelado".
+- **Ações por papel** (esconder é conforto — quem recusa é o
+  servidor): cancelar é de administração e recepção (RF-072, RF-073);
+  concluir é de administração e do próprio profissional (RF-081,
+  RF-082). Os dois estados terminais são sem volta (RF-078), então
+  **ambos pedem confirmação** — não só o destrutivo.
+- **Depois do sucesso a lista recarrega** com os mesmos filtros: é o
+  servidor que diz o que continua pertencendo ao recorte (um
+  agendamento concluído sai da lista filtrada por "Agendados"). Falha
+  mantém o painel aberto e a frase no banner `role="alert"`.
+
 ### Confirmação destrutiva e conflito de versão
 
 Dois padrões que se repetem em toda tela com mutação:
@@ -363,6 +397,11 @@ Modelos de frase do sistema:
 Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 `toUserMessage`) — a tela exibe, não reescreve.
 
+Datas e horários vêm de `src/lib/time.ts`, que formata no fuso da
+clínica (o mesmo que o servidor usa para filtrar a agenda). Não chame
+`toLocaleString` direto na tela: quem abrir a página fora do fuso veria
+outro dia.
+
 ---
 
 ## 9. Checklist ao montar uma tela
@@ -371,6 +410,9 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 - [ ] Ação principal única em `Button` `primary`; secundária em `secondary`
 - [ ] Todo campo com `TextField` ou `Select` (rótulo visível + `error`)
 - [ ] Datas e horários com `tabular-nums`
+- [ ] Botões na mesma linha de campos alinhados aos controles:
+  `items-end` quando nenhum campo tem `hint`, `items-center` quando
+  há `hint` ou é título + botão (ver §6, "Agenda do dia")
 - [ ] Estados: vazio, carregando, erro do servidor, sucesso
 - [ ] Erro exibido com `toUserMessage`, sem texto escrito à mão na tela
 - [ ] Confirmação chegou do servidor antes de qualquer mensagem de sucesso
@@ -381,10 +423,9 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 
 - Logo/símbolo — só o wordmark tipográfico, aprovado nesta forma.
 - Tema escuro — o sistema é claro (`color-scheme: light`).
-- Modal de confirmação, filtros de lista e estados vazios de além do
-  diretório de pacientes: entram quando as telas que os usam forem
-  montadas. A confirmação de inativação de paciente é inline, não modal
-  (ver `PatientEdit`).
+- Modal de confirmação: nenhuma tela usa — toda confirmação é inline
+  (ver §6). Filtros, busca e estados vazios já existem em pacientes,
+  profissionais e agenda; replique o mesmo desenho nas próximas listas.
 - Recuperação de senha por e-mail — fora do MVP por decisão de escopo
   (RF-016). A única via é a redefinição por um administrador, que é
   por isso que a troca de senha confirma a nova antes de enviar.
@@ -406,3 +447,14 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 - Filtro de situação nas listas: a API de profissionais aceita
   `isActive`, a interface não oferece — entra quando uma tela precisar.
   Não é filtro só de interface, é repasse do parâmetro ao servidor.
+  (Na agenda o filtro de situação **existe** e é repasse: `status` em
+  `GET /appointments`.)
+- Criação e remarcação de agendamentos: a agenda do dia consulta,
+  conclui e cancela; o `POST /appointments` (RF-050) e as regras de
+  disponibilidade (RF-039 a RF-058) entram numa etapa própria, com
+  seleção de paciente, profissional e horário. Remarcar é cancelar e
+  criar de novo (RF-079) — não existe edição de agendamento.
+- Disponibilidade e bloqueios por interface (RF-039 a RF-049): ainda
+  não há tela; os dados existem na API e a agenda apenas os respeita.
+- Visão de semana ou mês: o requisito é a consulta por dia (RF-065 a
+  RF-071); uma grade semanal entra se a clínica pedir.

@@ -56,6 +56,30 @@ export async function listProfessionals(
   })
 }
 
+/**
+ * Todos os profissionais, varrendo as páginas (RNF-014: 20 por página).
+ *
+ * Usado pelo filtro de profissional da agenda, que precisa das opções
+ * inteiras de uma vez — numa clínica são uma ou duas páginas, e o
+ * `page` sempre avança enquanto `totalPages` vem do servidor.
+ */
+export async function listAllProfessionals(
+  signal?: AbortSignal,
+): Promise<Professional[]> {
+  const all: Professional[] = []
+
+  for (let page = 1; ; page += 1) {
+    const result = await listProfessionals({ page }, signal)
+    all.push(...result.data)
+
+    if (page >= result.meta.totalPages) {
+      break
+    }
+  }
+
+  return all
+}
+
 export interface CreateProfessionalInput {
   name: string
   defaultAppointmentDurationMinutes: number

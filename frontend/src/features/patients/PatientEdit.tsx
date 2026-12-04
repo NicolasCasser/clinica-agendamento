@@ -216,7 +216,7 @@ export function PatientEdit({
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-ink">Editar paciente</h1>
           <p className="mt-1 text-sm text-muted">{record.fullName}</p>
@@ -303,7 +303,7 @@ export function PatientEdit({
       </Card>
 
       <Card className="mt-6 p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-ink">
               Situação do cadastro

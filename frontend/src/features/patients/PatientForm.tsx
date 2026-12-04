@@ -79,7 +79,7 @@ export function PatientForm({ onCreated, onCancel }: PatientFormProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl text-ink">Novo paciente</h1>
           <p className="mt-1 text-sm text-muted">

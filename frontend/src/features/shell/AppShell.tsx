@@ -6,7 +6,7 @@ import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
 
 /** Telas disponíveis nesta etapa do pós-login. */
 export type ShellView =
-  | 'home'
+  | 'agenda'
   | 'patients'
   | 'professionals'
   | 'password'
@@ -27,7 +27,10 @@ const ALL_ROLES: Array<SessionUser['role']> = [
 ]
 
 const NAV_ITEMS: ShellNavItem[] = [
-  { view: 'home', label: 'Início', roles: ALL_ROLES },
+  // A agenda do dia é a tela inicial para todo papel (RF-065 a RF-067):
+  // administração e recepção consultam todas as agendas, o profissional
+  // recebe do servidor só a própria (RF-067).
+  { view: 'agenda', label: 'Agenda', roles: ALL_ROLES },
   { view: 'patients', label: 'Pacientes', roles: ['administrator', 'receptionist'] },
   // A lista é aberta a qualquer sessão autenticada (`GET /professionals`);
   // cadastro e manutenção são do servidor para o administrador (RF-017).

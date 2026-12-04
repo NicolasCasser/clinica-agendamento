@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Card } from '../../components/ui/Card'
 import type { ToastTone } from '../../components/ui/Toast'
-import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
+import type { SessionUser } from '../../lib/auth'
+import { AgendaPage } from '../agenda/AgendaPage'
 import { PatientsPage } from '../patients/PatientsPage'
 import { ProfessionalsPage } from '../professionals/ProfessionalsPage'
 import { AppShell, type ShellView } from '../shell/AppShell'
@@ -16,10 +16,6 @@ interface AuthenticatedPageProps {
   notify: (tone: ToastTone, message: string) => void
 }
 
-function firstName(fullName: string): string {
-  return fullName.trim().split(/\s+/)[0] ?? fullName
-}
-
 /**
  * Pós-login: escolhe a vista atual e a renderiza dentro do `AppShell`
  * (RF-093, RF-094). A navegação é estado local — sem roteador no MVP.
@@ -29,7 +25,7 @@ export function AuthenticatedPage({
   onSignOut,
   notify,
 }: AuthenticatedPageProps) {
-  const [view, setView] = useState<ShellView>('home')
+  const [view, setView] = useState<ShellView>('agenda')
 
   let content
   if (view === 'patients') {
@@ -53,22 +49,11 @@ export function AuthenticatedPage({
   } else if (view === 'password') {
     content = <PasswordPage notify={notify} />
   } else {
+    // Vista inicial: a agenda do dia (RF-065 a RF-071). O nome e o
+    // papel do usuário já aparecem no cabeçalho do shell — aqui não
+    // se repetem.
     content = (
-      <div>
-        <h1 className="text-2xl text-ink">Olá, {firstName(user.name)}</h1>
-        <p className="mt-1 text-sm text-muted">
-          Você está conectado como {ROLE_LABELS[user.role].toLowerCase()}.
-        </p>
-
-        <Card className="mt-6 p-6">
-          <h2 className="text-base text-ink">Bem-vindo ao ConsultaFácil</h2>
-          <p className="mt-2 text-sm text-muted">
-            Use a navegação no topo para abrir a área de pacientes. As
-            áreas de agenda e agendamentos entram nas próximas etapas da
-            interface.
-          </p>
-        </Card>
-      </div>
+      <AgendaPage role={user.role} onSignOut={onSignOut} notify={notify} />
     )
   }
 

@@ -269,7 +269,7 @@ export function ProfessionalsPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1
             ref={headingRef}
@@ -291,7 +291,7 @@ export function ProfessionalsPage({
       <form
         onSubmit={handleSearch}
         noValidate
-        className="mt-6 flex flex-wrap items-end gap-3"
+        className="mt-6 flex flex-wrap items-center gap-3"
       >
         <TextField
           label="Pesquisa"
