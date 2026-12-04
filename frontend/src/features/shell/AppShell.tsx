@@ -5,7 +5,7 @@ import { cx } from '../../lib/cx'
 import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
 
 /** Telas disponíveis nesta etapa do pós-login. */
-export type ShellView = 'home' | 'patients' | 'password'
+export type ShellView = 'home' | 'patients' | 'password' | 'users'
 
 interface ShellNavItem {
   view: ShellView
@@ -24,6 +24,9 @@ const ALL_ROLES: Array<SessionUser['role']> = [
 const NAV_ITEMS: ShellNavItem[] = [
   { view: 'home', label: 'Início', roles: ALL_ROLES },
   { view: 'patients', label: 'Pacientes', roles: ['administrator', 'receptionist'] },
+  // RF-003: só o administrador cria e gerencia contas; a rota do
+  // servidor também exige esse papel, o item apenas não é oferecido.
+  { view: 'users', label: 'Usuários', roles: ['administrator'] },
   // RF-015: todo usuário autenticado altera a própria senha.
   { view: 'password', label: 'Senha', roles: ALL_ROLES },
 ]

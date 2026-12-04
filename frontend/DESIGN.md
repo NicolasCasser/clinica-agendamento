@@ -212,6 +212,19 @@ Todos em `src/components/ui/`. Texto sempre em pt-BR (RF-092).
 Campo com 44 px de altura. A validação local é ergonomia — a regra mora
 no backend (RF-060, RF-098).
 
+### `Select`
+
+Mesma moldura do `TextField` (rótulo visível, `hint`/`error`, 44 px) para
+escolher entre poucas opções fixas — papel de usuário, duração.
+
+- `options` recebe `{ value, label }` na ordem de exibição. Os rótulos de
+  papel saem de `ROLE_LABELS`, para não haver dois vocabulários.
+- A seta é desenhada pelo componente (`appearance-none` + SVG): o
+  `<select>` mantém borda, raio e cor do sistema em vez da aparência
+  nativa da plataforma.
+- Papel começa vazio, não no primeiro item: escolher é uma decisão, não
+  um acidente de Enter.
+
 ### `Card`
 
 Superfície de conteúdo: `rounded-xl border border-line bg-surface
@@ -263,11 +276,27 @@ identificação do usuário e `Sair` à direita.
 - Item atual: fundo `brand-50`, texto `brand-700` e `aria-current="page"`.
   Item oculto: `text-muted`, hover `neutral-50`/`ink`.
 - Os itens aparecem conforme o papel (RF-004): profissionais não veem
-  "Pacientes" (RF-037). Esconder o item é conforto — a autorização é
-  sempre do servidor.
+  "Pacientes" (RF-037) e só o administrador vê "Usuários" (RF-003).
+  Esconder o item é conforto — a autorização é sempre do servidor.
 - "Senha" é oferecido a todo papel (RF-015) e fica na navegação, não no
   cabeçalho: em 360 px o grupo da direita já tem nome, papel e saída.
 - Em telas estreitas o cabeçalho quebra linha sem esconder nada.
+
+### Ações em linha de tabela
+
+Quando a ação mora numa lista, a confirmação destrutiva **expande a
+própria linha** em vez de abrir um cartão: o gatilho mantém
+`aria-expanded`/`aria-controls` e o painel aparece numa célula que ocupa
+todas as colunas (`colSpan`). Nada sai da tela, o foco fica onde estava
+e não há modal.
+
+- Gatilho sempre `secondary` com `aria-label` contendo o nome do
+  registro — quem navega por lista de botões ouve a qual pessoa a ação
+  se refere. A cor `danger` só aparece no botão que confirma.
+- Não destrutivo (reativar) é um clique; destrutivo (desativar, que
+  encerra sessões) abre o painel.
+- Falha da ação vira banner `role="alert"` acima da lista e o painel
+  continua aberto: a nova tentativa é o mesmo botão.
 
 ### Confirmação destrutiva e conflito de versão
 
@@ -331,7 +360,7 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 
 - [ ] Fundo `canvas`, superfície `surface`, texto `ink`/`muted`
 - [ ] Ação principal única em `Button` `primary`; secundária em `secondary`
-- [ ] Todo campo com `TextField` (rótulo visível + `error`)
+- [ ] Todo campo com `TextField` ou `Select` (rótulo visível + `error`)
 - [ ] Datas e horários com `tabular-nums`
 - [ ] Estados: vazio, carregando, erro do servidor, sucesso
 - [ ] Erro exibido com `toUserMessage`, sem texto escrito à mão na tela
@@ -350,3 +379,14 @@ Os textos vêm prontos de `src/lib/api.ts` (`ApiError.messages`,
 - Recuperação de senha por e-mail — fora do MVP por decisão de escopo
   (RF-016). A única via é a redefinição por um administrador, que é
   por isso que a troca de senha confirma a nova antes de enviar.
+- Edição de uma conta (nome, e-mail, papel): a API não tem rota de
+  atualização — só criar, ativar/desativar e redefinir senha. Não crie
+  um botão "Editar" que não tem onde parar.
+- Pesquisa e paginação de contas: `GET /users` devolve um array simples
+  ordenado pelo servidor. Se o volume crescer, a paginação entra no
+  servidor (RNF-014) — não como filtro só de interface.
+- Vínculo conta ↔ registro profissional: acontece **apenas** no
+  `POST /professionals`, e o `PATCH` do profissional não aceita `userId`.
+  Um profissional cadastrado sem conta nunca ganha conta depois — a
+  tela de profissionais precisa oferecer a escolha no cadastro, e as
+  contas com papel `professional` precisam existir antes.

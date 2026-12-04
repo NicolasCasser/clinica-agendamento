@@ -4,6 +4,7 @@ import type { ToastTone } from '../../components/ui/Toast'
 import { ROLE_LABELS, type SessionUser } from '../../lib/auth'
 import { PatientsPage } from '../patients/PatientsPage'
 import { AppShell, type ShellView } from '../shell/AppShell'
+import { UsersPage } from '../users/UsersPage'
 import { PasswordPage } from './PasswordPage'
 
 interface AuthenticatedPageProps {
@@ -32,6 +33,14 @@ export function AuthenticatedPage({
   let content
   if (view === 'patients') {
     content = <PatientsPage onSignOut={onSignOut} notify={notify} />
+  } else if (view === 'users') {
+    content = (
+      <UsersPage
+        currentUserId={user.id}
+        onSignOut={onSignOut}
+        notify={notify}
+      />
+    )
   } else if (view === 'password') {
     content = <PasswordPage notify={notify} />
   } else {
