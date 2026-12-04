@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ToastTone } from '../../components/ui/Toast'
 import type { SessionUser } from '../../lib/auth'
 import { AgendaPage } from '../agenda/AgendaPage'
+import { AvailabilityPage } from '../availability/AvailabilityPage'
 import { PatientsPage } from '../patients/PatientsPage'
 import { ProfessionalsPage } from '../professionals/ProfessionalsPage'
 import { AppShell, type ShellView } from '../shell/AppShell'
@@ -42,6 +43,15 @@ export function AuthenticatedPage({
     content = (
       <ProfessionalsPage
         role={user.role}
+        onSignOut={onSignOut}
+        notify={notify}
+      />
+    )
+  } else if (view === 'availability') {
+    content = (
+      <AvailabilityPage
+        role={user.role}
+        currentUserId={user.id}
         onSignOut={onSignOut}
         notify={notify}
       />

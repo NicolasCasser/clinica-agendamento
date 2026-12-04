@@ -1,12 +1,13 @@
 /**
- * Disponibilidade — leitura dos períodos do profissional e cálculo dos
- * horários que a interface pode oferecer (RF-053).
+ * Disponibilidade — leitura e escrita dos períodos do profissional, e
+ * cálculo dos horários que a interface pode oferecer (RF-053).
  *
- * Contrato: `GET /professionals/:professionalId/availability`
- * (`docs/api.md`). O servidor continua validando tudo na criação
- * (RF-058 a RF-060): este cálculo espelha as regras de
- * `appointment-conflicts.service.ts` para não oferecer horário que já
- * nasce com `409` — mas a última palavra é dele.
+ * Contrato: `GET/POST/PATCH/DELETE /professionals/:professionalId/...`
+ * (`docs/api.md`). O servidor continua validando tudo (RF-045 a
+ * RF-047): a leitura espelha as regras de `appointment-conflicts.
+ * service.ts` para não oferecer horário que já nasce com `409`, e a
+ * escrita repassa `version` para o conflito otimista — mas a última
+ * palavra é dele.
  */
 import { request } from './api'
 import { instantFromLocalMinutes } from './time'
@@ -21,6 +22,27 @@ export type WeekDayName =
   | 'saturday'
   | 'sunday'
 
+/**
+ * Dias em ordem de exibição (segunda a domingo), com o rótulo em
+ * pt-BR (RF-092): a mesma lista alimenta o select do formulário e a
+ * coluna da lista.
+ */
+export const WEEKDAYS: ReadonlyArray<{ value: WeekDayName; label: string }> =
+  [
+    { value: 'monday', label: 'Segunda-feira' },
+    { value: 'tuesday', label: 'Terça-feira' },
+    { value: 'wednesday', label: 'Quarta-feira' },
+    { value: 'thursday', label: 'Quinta-feira' },
+    { value: 'friday', label: 'Sexta-feira' },
+    { value: 'saturday', label: 'Sábado' },
+    { value: 'sunday', label: 'Domingo' },
+  ]
+
+/** Rótulo pt-BR de um dia do enum do servidor. */
+export function weekdayLabel(weekday: WeekDayName): string {
+  return WEEKDAYS.find((day) => day.value === weekday)?.label ?? weekday
+}
+
 /** Um período de `RecurringAvailabilityResponse`. */
 export interface RecurringAvailability {
   id: string
@@ -30,6 +52,8 @@ export interface RecurringAvailability {
   startTime: string
   /** `HH:mm`. */
   endTime: string
+  /** Concorrência otimista: exigida em `PATCH` e `DELETE`. */
+  version: number
 }
 
 /** Um bloqueio de `AvailabilityBlockResponse`. */
@@ -38,6 +62,8 @@ export interface AvailabilityBlock {
   professionalId: string
   startAt: string
   endAt: string
+  /** Concorrência otimista: exigida em `PATCH` e `DELETE`. */
+  version: number
 }
 
 export interface ProfessionalAvailability {
@@ -58,6 +84,101 @@ export async function getAvailability(
   return request<ProfessionalAvailability>(
     `/professionals/${professionalId}/availability`,
     { signal },
+  )
+}
+
+/* -----------------------------------------------------------------------
+   Escrita (RF-039 a RF-043)
+   ----------------------------------------------------------------------- */
+
+export interface AvailabilityPeriodInput {
+  weekday: WeekDayName
+  /** `HH:mm`. */
+  startTime: string
+  /** `HH:mm`. */
+  endTime: string
+}
+
+/** Cria um período recorrente (`POST .../availability`). */
+export async function createAvailability(
+  professionalId: string,
+  input: AvailabilityPeriodInput,
+): Promise<RecurringAvailability> {
+  return request<RecurringAvailability>(
+    `/professionals/${professionalId}/availability`,
+    { method: 'POST', body: input },
+  )
+}
+
+/**
+ * Atualiza um período (`PATCH .../availability/:id`).
+ *
+ * A `version` vai no corpo (exigida pelo servidor): `409` quando ela
+ * está velha ou quando a mudança afetaria agendamentos existentes.
+ */
+export async function updateAvailability(
+  professionalId: string,
+  availabilityId: string,
+  input: AvailabilityPeriodInput & { version: number },
+): Promise<RecurringAvailability> {
+  return request<RecurringAvailability>(
+    `/professionals/${professionalId}/availability/${availabilityId}`,
+    { method: 'PATCH', body: input },
+  )
+}
+
+/** Remove um período (`DELETE ...?version=`) — a versão vai na query. */
+export async function deleteAvailability(
+  professionalId: string,
+  availabilityId: string,
+  version: number,
+): Promise<void> {
+  await request<void>(
+    `/professionals/${professionalId}/availability/${availabilityId}` +
+      `?version=${version}`,
+    { method: 'DELETE' },
+  )
+}
+
+export interface AvailabilityBlockInput {
+  /** ISO 8601, no fuso da clínica. */
+  startAt: string
+  /** ISO 8601, posterior ao início. */
+  endAt: string
+}
+
+/** Cria um bloqueio pontual (`POST .../blocks`). */
+export async function createBlock(
+  professionalId: string,
+  input: AvailabilityBlockInput,
+): Promise<AvailabilityBlock> {
+  return request<AvailabilityBlock>(
+    `/professionals/${professionalId}/blocks`,
+    { method: 'POST', body: input },
+  )
+}
+
+/** Atualiza um bloqueio (`PATCH .../blocks/:id`) com `version` no corpo. */
+export async function updateBlock(
+  professionalId: string,
+  blockId: string,
+  input: AvailabilityBlockInput & { version: number },
+): Promise<AvailabilityBlock> {
+  return request<AvailabilityBlock>(
+    `/professionals/${professionalId}/blocks/${blockId}`,
+    { method: 'PATCH', body: input },
+  )
+}
+
+/** Remove um bloqueio (`DELETE ...?version=`) — a versão vai na query. */
+export async function deleteBlock(
+  professionalId: string,
+  blockId: string,
+  version: number,
+): Promise<void> {
+  await request<void>(
+    `/professionals/${professionalId}/blocks/${blockId}?version=${version}`,
+    { method: 'DELETE' },
   )
 }
 
@@ -110,8 +231,8 @@ function formatMinutes(minutes: number): string {
   return `${String(hours).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
 }
 
-/** `08:00` → `480`; formato fora do padrão do servidor, descartado. */
-function parseTimeOfDay(value: string): number | null {
+/** `08:00` → `480`; formato fora do padrão do servidor, `null`. */
+export function timeToMinutes(value: string): number | null {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value)
 
   return match ? Number(match[1]) * 60 + Number(match[2]) : null
@@ -171,8 +292,8 @@ export function buildSlots(query: SlotQuery): AppointmentSlot[] {
       continue
     }
 
-    const from = parseTimeOfDay(window.startTime)
-    const to = parseTimeOfDay(window.endTime)
+    const from = timeToMinutes(window.startTime)
+    const to = timeToMinutes(window.endTime)
     if (from === null || to === null) {
       continue
     }

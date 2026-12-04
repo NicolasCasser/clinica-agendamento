@@ -371,6 +371,49 @@ agendamento** no cabeçalho — só para administração e recepção
   profissional o registro poderia nascer escondido, e a mensagem não
   teria o que apontar.
 
+### Disponibilidade e bloqueios
+
+Tela própria (`AvailabilityPage`), item **Disponibilidade** na
+navegação após "Profissionais" — oferecida a todos os papéis
+(RF-041 a RF-043); o servidor é quem separa o que cada um lê e
+escreve, e a recepção vê a tela sem ações.
+
+- **Quem é configurado vem do papel.** Administração e recepção
+  escolhem o profissional num seletor (lista completa do servidor,
+  sem filtro `isActive` — o servidor continua recusando o inativo);
+  o profissional não vê seletor nenhum: a página acha o **próprio**
+  registro pelo `userId` da sessão e, se a conta não estiver
+  vinculada, mostra a frase neutra explicando o pedido ao
+  administrador. Nunca há seletor convidando o profissional a abrir a
+  disponibilidade alheia — o servidor responderia `403` (RF-042).
+- **Duas listas, uma tela**: períodos recorrentes (dia da semana +
+  `HH:mm`) e bloqueios pontuais (data + horário local), cada uma com
+  seu estado vazio explicando a consequência de não ter nada.
+  Trocar o profissional zera a seleção e a expansão de linha.
+- **Status por lista** (`idle|loading|ready|error`): na troca de
+  profissional o carregamento é completo — nunca fica na tela o dado
+  do profissional anterior sob o nome do novo. Falha guarda
+  `data: null` e oferece `Tentar novamente` + `Sair` (§6).
+- **Bloqueio é de um só dia na UI.** O servidor aceita um instante
+  que atravesse a meia-noite, mas o formulário pede data + horários
+  do mesmo dia e a dica do campo final diz: `Depois da meia-noite,
+  faça outro bloqueio.` — aceitar `fim < início` viraria amanhã ou
+  erro de digitação, e a interface não escolhe por você.
+- **Escrita com os padrões da casa**: sub-vista com foco voltando ao
+  título, validação local pt-BR com foco no primeiro campo
+  (`type="time"`/`type="date"`, comparação lexicográfica de `HH:mm`),
+  frase do servidor no banner, `409` na edição com `Recarregar dados
+  do servidor` (renova a `version` e substitui o digitado; se o
+  registro sumiu, a lista reassume com aviso). Sucesso volta ao
+  título com `notify` — `Período criado.`, `Período atualizado.`,
+  `Bloqueio criado.`, `Bloqueio atualizado.`
+- **Exclusão**: confirmação inline na própria linha (mesmo padrão do
+  `ProfessionalRow`), com o dia/horário no rótulo do botão. `409`
+  (versão velha, sobreposição ou agendamento afetado — RF-047) e
+  `404` recarregam a lista e mostram a frase: a recarga é o que
+  traz a `version` da próxima tentativa. Nada de mensagem de
+  sucesso sem o `204` do servidor (RF-098).
+
 ### Confirmação destrutiva e conflito de versão
 
 Dois padrões que se repetem em toda tela com mutação:
@@ -483,10 +526,9 @@ outro dia.
   RF-050 a RF-064), mas remarcar continua sendo cancelar e criar de
   novo (RF-079) — não há edição de agendamento na API, e a tela não
   deve oferecer um botão "Editar" que não tem onde parar.
-- Disponibilidade e bloqueios por interface (RF-039 a RF-049): a
-  criação de agendamentos os **lê** (`GET .../availability`, com o
-  cálculo de slots em `src/lib/availability.ts`) e os respeita;
-  cadastrá-los e editá-los continua sem tela — entra quando uma tela
-  precisar gerenciar.
+- Disponibilidade e bloqueios por interface: **já existe** (tela
+  `Disponibilidade`, RF-039 a RF-049). O que falta é fora do MVP —
+  por exemplo, o servidor aceita bloqueio que atravessa a meia-noite
+  e a interface não oferece (§6, "Disponibilidade e bloqueios").
 - Visão de semana ou mês: o requisito é a consulta por dia (RF-065 a
   RF-071); uma grade semanal entra se a clínica pedir.

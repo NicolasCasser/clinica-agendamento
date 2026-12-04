@@ -9,6 +9,7 @@ export type ShellView =
   | 'agenda'
   | 'patients'
   | 'professionals'
+  | 'availability'
   | 'password'
   | 'users'
 
@@ -35,6 +36,11 @@ const NAV_ITEMS: ShellNavItem[] = [
   // A lista é aberta a qualquer sessão autenticada (`GET /professionals`);
   // cadastro e manutenção são do servidor para o administrador (RF-017).
   { view: 'professionals', label: 'Profissionais', roles: ALL_ROLES },
+  // Disponibilidade: o administrador gerencia a de qualquer profissional
+  // (RF-041), o profissional só a própria (RF-042) e a recepção apenas
+  // consulta (RF-043). O item é oferecido a todos; o servidor separa o
+  // que cada papel pode ler e escrever.
+  { view: 'availability', label: 'Disponibilidade', roles: ALL_ROLES },
   // RF-003: só o administrador cria e gerencia contas; a rota do
   // servidor também exige esse papel, o item apenas não é oferecido.
   { view: 'users', label: 'Usuários', roles: ['administrator'] },

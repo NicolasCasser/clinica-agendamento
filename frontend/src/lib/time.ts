@@ -33,6 +33,13 @@ const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: OPERATIONAL_TIME_ZONE,
 })
 
+const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: OPERATIONAL_TIME_ZONE,
+})
+
 /** Dia de hoje (`AAAA-MM-DD`), no fuso da clínica — a data da agenda. */
 export function todayIsoDate(): string {
   return dayFormatter.format(new Date())
@@ -122,4 +129,9 @@ export function formatDayTitle(isoDate: string): string {
 /** "10:00" — hora de uma data-hora ISO, no fuso da clínica. */
 export function formatTimeOfDay(iso: string): string {
   return timeFormatter.format(new Date(iso))
+}
+
+/** "07/12/2026" — data local de uma data-hora ISO, no fuso da clínica. */
+export function formatLocalDate(iso: string): string {
+  return dateFormatter.format(new Date(iso))
 }
