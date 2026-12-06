@@ -77,10 +77,13 @@ export function AppShell({
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
+          {/* `flex-wrap`: em 360 px os itens quebram linha em vez de
+           *  estourar a largura (§6, "cabeçalho quebra linha sem
+           *  esconder nada"). */}
+          <div className="flex flex-wrap items-center gap-6">
             <Brand size="sm" />
 
-            <nav aria-label="Seções" className="flex items-center gap-1">
+            <nav aria-label="Seções" className="flex flex-wrap items-center gap-1">
               {visibleItems.map((item) => (
                 <button
                   key={item.view}

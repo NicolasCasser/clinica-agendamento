@@ -128,6 +128,16 @@ export function AppointmentRow({
                   ? 'O registro é preservado como cancelado e o horário volta a ficar livre. Não há reativação na interface.'
                   : 'O registro passa para concluído, com a sua identificação. Não há reabertura na interface.'}
               </p>
+              {/* RF-063: o identificador interno aparece quando
+                  necessário — quem confirma a transição quer saber
+                  qual registro muda. É o valor cru da API, sem código
+                  formatado (RF-064). */}
+              <p className="mt-2 text-xs text-muted">
+                Identificador do agendamento:{' '}
+                <span className="tabular-nums break-all">
+                  {appointment.id}
+                </span>
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   variant={expanded === 'cancel' ? 'danger' : 'primary'}

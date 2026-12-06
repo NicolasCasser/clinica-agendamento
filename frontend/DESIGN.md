@@ -340,6 +340,9 @@ início.
   servidor que diz o que continua pertencendo ao recorte (um
   agendamento concluído sai da lista filtrada por "Agendados"). Falha
   mantém o painel aberto e a frase no banner `role="alert"`.
+- **Identificador no painel de confirmação** (RF-063): quem confirma
+  cancelamento ou conclusão vê o `id` cru do registro, em `muted`
+  pequeno. É o identificador interno, sem código formatado (RF-064).
 
 ### Criação de agendamento
 
@@ -532,3 +535,8 @@ outro dia.
   e a interface não oferece (§6, "Disponibilidade e bloqueios").
 - Visão de semana ou mês: o requisito é a consulta por dia (RF-065 a
   RF-071); uma grade semanal entra se a clínica pedir.
+- Identificador **numérico** do agendamento (RF-063): o backend usa
+  UUID (`PrimaryColumn('uuid')`), decisão já entregue e fora do
+  alcance do frontend. A interface exibe o valor cru que a API devolve
+  — sem inventar um código formatado (RF-064). Se o requisito precisar
+  de número de verdade, é o backend que muda.
