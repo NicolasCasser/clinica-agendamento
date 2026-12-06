@@ -363,9 +363,14 @@ agendamento** no cabeçalho — só para administração e recepção
 - **Dados auxiliares chegam juntos**: pacientes ativos e profissionais
   ativos (filtro `isActive` no servidor, RF-056/RF-057) são carregados
   numa só requisição conjunta; a falha de qualquer um bloqueia o envio
-  com um banner `role="alert"` e `Tentar novamente`. A pesquisa de
-  paciente é local, sobre a lista já carregada, e a escolha permanece
-  visível mesmo com o filtro escondendo o nome.
+  com um banner `role="alert"` e `Tentar novamente`.
+- **A escolha do paciente é um combobox com pesquisa embutida**
+  (`PatientCombobox`): o próprio campo é a busca — ao focar, a lista de
+  ativos aparece; digitar filtra na hora por nome ou telefone; clicar
+  ou Enter escolhe. Não existe mais o par "pesquisar num campo, abrir
+  outro para ver o resultado". ARIA de combobox (setas, Enter, Escape)
+  e o telefone como linha secundária distinguem nomes repetidos;
+  editar o texto desfaz a escolha e a validação cobra de novo.
 - **Cabeçalho título + botão em `items-center`** (§6). Validação local
   em pt-BR com foco no primeiro campo com erro; a falha do envio
   preserva todos os valores e a frase do servidor vai ao banner.

@@ -20,6 +20,7 @@ import {
   type Professional,
 } from '../../lib/professionals'
 import { todayIsoDate } from '../../lib/time'
+import { PatientCombobox } from './PatientCombobox'
 import {
   hasAppointmentErrors,
   validateAppointment,
@@ -43,8 +44,9 @@ interface AppointmentFormProps {
  *   duração padrão (`lib/availability`). O servidor valida tudo de
  *   novo na criação (RF-060) — e é ele que recusa com `409`.
  * - Só pacientes e profissionais **ativos** entram nas listas
- *   (RF-056, RF-057), filtrados no servidor; a pesquisa de paciente é
- *   local, sobre a lista já carregada.
+ *   (RF-056, RF-057), filtrados no servidor. A escolha do paciente é um
+ *   combobox com pesquisa embutida (`PatientCombobox`): digitar filtra
+ *   a lista na hora, sem passo de abrir outro controle.
  * - Validação local em pt-BR (RF-092); falha preserva os valores
  *   (RF-100) e habilita nova tentativa manual (RF-099); nada vai a
  *   armazenamento local (RNF-013) e o envio duplo fica bloqueado
@@ -54,7 +56,6 @@ interface AppointmentFormProps {
  * oferece o botão a esses papéis, e o servidor recusa mesmo assim.
  */
 export function AppointmentForm({ onCreated, onCancel }: AppointmentFormProps) {
-  const [patientQuery, setPatientQuery] = useState('')
   const [patientId, setPatientId] = useState('')
   const [professionalId, setProfessionalId] = useState('')
   const [date, setDate] = useState(() => todayIsoDate())
@@ -63,7 +64,7 @@ export function AppointmentForm({ onCreated, onCancel }: AppointmentFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const patientRef = useRef<HTMLSelectElement>(null)
+  const patientRef = useRef<HTMLInputElement>(null)
   const professionalRef = useRef<HTMLSelectElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
   const slotRef = useRef<HTMLSelectElement>(null)
@@ -197,30 +198,6 @@ export function AppointmentForm({ onCreated, onCancel }: AppointmentFormProps) {
   const chosenStartAt = slots.some((slot) => slot.startAt === startAt)
     ? startAt
     : ''
-
-  const needle = patientQuery.trim().toLowerCase()
-  const digits = needle.replace(/\D/g, '')
-  const visiblePatients = (aux?.patients ?? []).filter((patient) => {
-    // A escolha permanece visível mesmo com a pesquisa escondendo o nome.
-    if (patient.id === patientId) {
-      return true
-    }
-    return (
-      patient.fullName.toLowerCase().includes(needle) ||
-      (digits.length > 0 && patient.phone.includes(digits))
-    )
-  })
-
-  const patientOptions: SelectOption[] = [
-    {
-      value: '',
-      label: auxLoading ? 'Carregando pacientes…' : 'Selecione o paciente',
-    },
-    ...visiblePatients.map((patient) => ({
-      value: patient.id,
-      label: patient.fullName,
-    })),
-  ]
 
   const professionalOptions: SelectOption[] = [
     {
@@ -405,30 +382,20 @@ export function AppointmentForm({ onCreated, onCancel }: AppointmentFormProps) {
             </div>
           ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              label="Pesquisar paciente"
-              name="patientSearch"
-              value={patientQuery}
-              onChange={(event) => setPatientQuery(event.target.value)}
-              placeholder="Nome ou telefone"
-              autoComplete="off"
-              maxLength={150}
-            />
-
-            <Select
-              ref={patientRef}
-              label="Paciente"
-              name="patientId"
-              value={patientId}
-              onChange={(event) => setPatientId(event.target.value)}
-              options={patientOptions}
-              error={errors.patientId}
-              disabled={aux === null}
-              required
-              autoFocus
-            />
-          </div>
+          <PatientCombobox
+            inputRef={patientRef}
+            patients={aux?.patients ?? []}
+            value={patientId}
+            onChange={setPatientId}
+            loading={auxLoading}
+            disabled={aux === null}
+            placeholder={
+              auxError ? 'Pacientes indisponíveis' : undefined
+            }
+            error={errors.patientId}
+            required
+            autoFocus
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Select
