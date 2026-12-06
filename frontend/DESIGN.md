@@ -438,6 +438,21 @@ Dois padrões que se repetem em toda tela com mutação:
   digitado). Sem esse passo toda nova tentativa falharia com a mesma
   versão velha. Enquanto houver conflito, não há mensagem de sucesso.
 
+### Senha
+
+Alteração da própria senha (`PasswordPage`, RF-015) — o `BlockedPage`
+usa o mesmo formulário, só muda o rótulo do envio.
+
+- O card ocupa a largura do conteúdo, como as listas. O formulário fica
+  numa coluna de leitura de 28 rem à esquerda, em vez de esticar os
+  campos por toda a tela.
+- À direita, separado por uma divisória só no `lg`, um painel curto
+  explica o desenho do formulário: a senha atual confirma a identidade,
+  a repetição existe porque não há recuperação por e-mail (RF-016) e a
+  sessão continua ativa depois da troca. Em telas estreitas o painel
+  desce para baixo do formulário.
+- O envio é `primary` e ocupa a largura da coluna do formulário.
+
 ---
 
 ## 7. Acessibilidade (RNF-007)
